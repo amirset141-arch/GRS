@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Pencarian & Viewer Memo PDF</title>
+  <!-- Font Inter untuk tampilan modern bergaya Google Sites -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Kustomisasi scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Animasi modal */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-animate {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen antialiased">
+
+  <!-- Header Bergaya Google Sites -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Judul & Identitas -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-6 4h4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Portal Pencarian Memo PDF</h1>
+            <p class="text-xs text-slate-500">Arsip Memo Digital • Terhubung Live ke Google Sheets</p>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Header -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btnSync"
+            onclick="syncFromSpreadsheet()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium transition shadow-sm cursor-pointer disabled:opacity-60"
+          >
+            <svg id="iconSync" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Sinkronkan Data</span>
+          </button>
+
+          <!-- Upload CSV Cadangan -->
+          <label
+            for="inputCsvBackup"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer border border-slate-200"
+            title="Upload file CSV cadangan jika Google Sheet belum disetel publik"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Upload CSV</span>
+          </label>
+          <input type="file" id="inputCsvBackup" accept=".csv,text/csv" class="hidden" onchange="handleCsvUpload(event)" />
+
+          <!-- Salin Kode Embed Google Sites -->
+          <button
+            type="button"
+            onclick="copyEmbedCode()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-medium transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Salin Embed Sites</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifikasi Toast / Message Box (Tanpa alert) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+    <!-- Kartu KPI Ringkas -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Total Memo</div>
+        <div id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+        <div id="kpiFilteredNote" class="text-[11px] text-slate-400 mt-0.5">Menampilkan 0 hasil</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Tahun Unik</div>
+        <div id="kpiYears" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Arsip terdaftar</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Link PDF Aktif</div>
+        <div id="kpiActiveLinks" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Siap dilihat & diunduh</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Status Sinkronisasi</div>
+        <div id="kpiStatus" class="text-sm font-semibold text-amber-600 mt-2 truncate">Memuat data...</div>
+        <div id="kpiSource" class="text-[11px] text-slate-400 mt-1 truncate">ID: 1CAOko...TbcY (gid=0)</div>
+      </div>
+    </section>
+
+    <!-- Panel Pencarian & Filter -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row gap-3">
+        <!-- Kotak Pencarian Multi-kata -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Cari NOMOR, NAMA memo, atau TAHUN (bisa multi-kata)..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+          />
+        </div>
+
+        <!-- Dropdown Filter Tahun -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <select
+            id="filterTahun"
+            onchange="applyFilters(true)"
+            class="w-full sm:w-44 px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+          >
+            <option value="">Semua Tahun</option>
+          </select>
+
+          <select
+            id="pageSizeSelect"
+            onchange="changePageSize()"
+            class="w-full sm:w-36 px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+          >
+            <option value="25" selected>25 / hal</option>
+            <option value="50">50 / hal</option>
+            <option value="100">100 / hal</option>
+          </select>
+
+          <button
+            type="button"
+            onclick="copyFilteredToWa()"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-medium transition cursor-pointer shrink-0"
+            title="Salin daftar hasil pencarian ke format WhatsApp"
+          >
+            <span>Salin WA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Info Error / Fallback jika Sheet Private -->
+      <div id="errorBanner" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm text-rose-800">
+        <div class="font-semibold mb-1">⚠️ Gagal memuat data langsung dari Google Spreadsheet</div>
+        <p id="errorBannerMsg" class="text-rose-700"></p>
+        <p class="mt-1.5 text-rose-600">
+          Pastikan akses berbagi spreadsheet diatur ke <strong>"Siapa saja yang memiliki link" (Anyone with the link) → Viewer</strong>, lalu klik <strong>Sinkronkan Data</strong>. Atau gunakan tombol <strong>Upload CSV</strong> di atas.
+        </p>
+      </div>
+    </section>
+
+    <!-- Area Tabel (Desktop) -->
+    <section class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100/90 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+            <tr>
+              <th class="py-3.5 px-4 font-bold w-12 text-center">No</th>
+              <th class="py-3.5 px-4 font-bold w-24 cursor-pointer hover:bg-slate-200/70 transition select-none" onclick="toggleSort('tahun')">
+                <span class="inline-flex items-center gap-1">TAHUN <span id="sort-tahun" class="text-slate-400">⇅</span></span>
+              </th>
+              <th class="py-3.5 px-4 font-bold w-56 cursor-pointer hover:bg-slate-200/70 transition select-none" onclick="toggleSort('nomor')">
+                <span class="inline-flex items-center gap-1">NOMOR <span id="sort-nomor" class="text-slate-400">⇅</span></span>
+              </th>
+              <th class="py-3.5 px-4 font-bold cursor-pointer hover:bg-slate-200/70 transition select-none" onclick="toggleSort('nama')">
+                <span class="inline-flex items-center gap-1">NAMA MEMO <span id="sort-nama" class="text-slate-400">⇅</span></span>
+              </th>
+              <th class="py-3.5 px-4 font-bold text-center w-64">AKSI DOKUMEN</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100 text-sm">
+            <tr>
+              <td colspan="5" class="py-12 text-center text-slate-400">
+                Sedang mengambil data dari Google Spreadsheet...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Area Kartu (Mobile / Tablet) -->
+    <section id="mobileCards" class="md:hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-400">
+        Sedang mengambil data dari Google Spreadsheet...
+      </div>
+    </section>
+
+    <!-- Pagination Bar -->
+    <section id="paginationBar" class="hidden bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div id="pageInfo" class="text-slate-600 font-medium">Menampilkan 0–0 dari 0 memo</div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="btnPrevPage"
+          onclick="prevPage()"
+          class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        >
+          ← Sebelumnya
+        </button>
+        <span id="pageNumberBadge" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 font-semibold border border-blue-100">
+          Hal 1 / 1
+        </span>
+        <button
+          type="button"
+          id="btnNextPage"
+          onclick="nextPage()"
+          class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        >
+          Berikutnya →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal PDF Viewer Full-Height -->
+  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-2 sm:p-4">
+    <div class="modal-animate bg-white w-full max-w-6xl h-[92vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-0.5">
+            <span id="modalTahun" class="inline-block px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] font-bold">TAHUN</span>
+            <span id="modalNomor" class="font-mono text-xs font-semibold text-slate-600 truncate">NOMOR</span>
+          </div>
+          <h2 id="modalNama" class="text-sm sm:text-base font-bold text-slate-900 truncate" title="">Nama Memo</h2>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            id="modalBtnDownload"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            download
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition shadow-sm"
+          >
+            <span>⬇️ Download PDF</span>
+          </a>
+          <a
+            id="modalBtnNewTab"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-medium transition"
+          >
+            <span>↗️ Tab Baru</span>
+          </a>
+          <button
+            type="button"
+            onclick="closePdfModal()"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition cursor-pointer"
+            title="Tutup Viewer (Esc)"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Iframe PDF Viewer -->
+      <div class="relative flex-1 bg-slate-200">
+        <div id="modalLoader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-100 text-slate-600 text-sm gap-2 z-10">
+          <div class="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+          <span>Memuat pratinjau dokumen PDF...</span>
+        </div>
+        <iframe
+          id="pdfIframe"
+          src=""
+          class="w-full h-full border-0 bg-white relative z-20"
+          allow="autoplay"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // KONFIGURASI GOOGLE SPREADSHEET
+    // =========================================================
+    const SPREADSHEET_ID = '1CAOkoJZ5kBdNstqkh1isyrSf73pQlP9uc6j2wPXTbcY';
+    const SHEET_GID = '0';
+
+    // State Aplikasi
+    let allMemos = [];
+    let filteredMemos = [];
+    let currentPage = 1;
+    let pageSize = 25;
+    let sortKey = 'tahun';
+    let sortDir = 'desc';
+    let searchTimer = null;
+
+    // =========================================================
+    // UTILITAS UI & NOTIFIKASI (TANPA ALERT)
+    // =========================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        info: 'bg-slate-800 text-white border-slate-900',
+        warning: 'bg-amber-500 text-white border-amber-600',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text ?? '');
+      return div.innerHTML;
+    }
+
+    function setSyncStatus(text, colorClass = 'text-slate-600', sourceText = '') {
+      const statusEl = document.getElementById('kpiStatus');
+      statusEl.className = `text-sm font-semibold mt-2 truncate ${colorClass}`;
+      statusEl.textContent = text;
+      if (sourceText) {
+        document.getElementById('kpiSource').textContent = sourceText;
+      }
+    }
+
+    function setSyncLoading(isLoading) {
+      const btn = document.getElementById('btnSync');
+      const icon = document.getElementById('iconSync');
+      btn.disabled = isLoading;
+      if (isLoading) {
+        icon.classList.add('animate-spin');
+      } else {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    // =========================================================
+    // PARSER LINK GOOGLE DRIVE & PDF VIEWER / DOWNLOAD
+    // =========================================================
+    function extractGoogleDriveId(url) {
+      if (!url) return null;
+      const clean = String(url).trim();
+      // Pola 1: /file/d/{ID}/...
+      const m1 = clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      // Pola 2: ?id={ID} atau &id={ID}
+      const m2 = clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      // Pola 3: /d/{ID}
+      const m3 = clean.match(/drive\.google\.com\/.*?\/d\/([a-zA-Z0-9_-]+)/);
+      if (m3 && m3[1]) return m3[1];
+      return null;
+    }
+
+    function getPdfLinks(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url || url === '-' || !/^https?:\/\//i.test(url)) {
+        return { valid: false, original: '', preview: '', download: '' };
+      }
+
+      const driveId = extractGoogleDriveId(url);
+      if (driveId) {
+        return {
+          valid: true,
+          original: url,
+          preview: `https://drive.google.com/file/d/${driveId}/preview`,
+          download: `https://drive.google.com/uc?export=download&id=${driveId}`,
+        };
+      }
+
+      // Jika bukan Google Drive, gunakan Google Docs Viewer untuk preview
+      return {
+        valid: true,
+        original: url,
+        preview: `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}`,
+        download: url,
+      };
+    }
+
+    // =========================================================
+    // PARSER CSV & JSON GVIZ
+    // =========================================================
+    function parseCSV(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentVal = '';
+      let insideQuotes = false;
+
+      const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+      for (let i = 0; i < normalized.length; i++) {
+        const ch = normalized[i];
+        const next = normalized[i + 1];
+
+        if (ch === '"') {
+          if (insideQuotes && next === '"') {
+            currentVal += '"';
+            i++;
+          } else {
+            insideQuotes = !insideQuotes;
+          }
+        } else if (ch === ',' && !insideQuotes) {
+          currentRow.push(currentVal.trim());
+          currentVal = '';
+        } else if (ch === '\n' && !insideQuotes) {
+          currentRow.push(currentVal.trim());
+          if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+          currentRow = [];
+          currentVal = '';
+        } else {
+          currentVal += ch;
+        }
+      }
+      if (currentVal !== '' || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+      }
+      return rows;
+    }
+
+    function mapRowsToMemos(rows) {
+      if (!rows || rows.length === 0) return [];
+
+      // Deteksi otomatis baris header yang memuat TAHUN / NOMOR / NAMA / LINK
+      let headerIdx = 0;
+      let colMap = { tahun: -1, nomor: -1, nama: -1, link: -1 };
+
+      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+        const lowerRow = rows[i].map(c => String(c || '').toLowerCase().trim());
+        const tIdx = lowerRow.findIndex(c => c.includes('tahun'));
+        const noIdx = lowerRow.findIndex(c => c.includes('nomor') || c === 'no');
+        const naIdx = lowerRow.findIndex(c => c.includes('nama') || c.includes('judul') || c.includes('perihal'));
+        const lIdx = lowerRow.findIndex(c => c.includes('link') || c.includes('url') || c.includes('pdf'));
+
+        if ((tIdx !== -1 || noIdx !== -1) && (naIdx !== -1 || lIdx !== -1)) {
+          headerIdx = i;
+          colMap = {
+            tahun: tIdx !== -1 ? tIdx : 0,
+            nomor: noIdx !== -1 ? noIdx : 1,
+            nama: naIdx !== -1 ? naIdx : 2,
+            link: lIdx !== -1 ? lIdx : 3,
+          };
+          break;
+        }
+      }
+
+      // Fallback posisi default A=TAHUN, B=NOMOR, C=NAMA, D=LINK jika header tidak ketemu
+      if (colMap.tahun === -1) colMap = { tahun: 0, nomor: 1, nama: 2, link: 3 };
+
+      const memos = [];
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        const tahun = String(r[colMap.tahun] ?? '').trim();
+        const nomor = String(r[colMap.nomor] ?? '').trim();
+        const nama = String(r[colMap.nama] ?? '').trim();
+        const link = String(r[colMap.link] ?? '').trim();
+
+        if (!tahun && !nomor && !nama && !link) continue;
+
+        const links = getPdfLinks(link);
+        memos.push({
+          id: i,
+          tahun,
+          nomor,
+          nama,
+          link,
+          links,
+          searchText: `${tahun} ${nomor} ${nama}`.toLowerCase(),
+        });
+      }
+      return memos;
+    }
+
+    // =========================================================
+    // SINKRONISASI MULTI-FALLBACK (CSV -> JSONP -> EXPORT CSV)
+    // =========================================================
+    async function fetchTextWithTimeout(url, timeoutMs = 10000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.text();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function fetchGvizJsonp() {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'gvizCallback_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout JSONP Google Sheets'));
+        }, 10000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callbackName] = function (response) {
+          cleanup();
+          if (!response || response.status === 'error') {
+            reject(new Error(response?.errors?.[0]?.detailed_message || 'Respons gviz error'));
+            return;
+          }
+          try {
+            const table = response.table;
+            const cols = (table.cols || []).map(c => (c.label || '').trim());
+            const dataRows = (table.rows || []).map(row =>
+              (row.c || []).map(cell => (cell ? String(cell.f ?? cell.v ?? '').trim() : ''))
+            );
+            const hasLabels = cols.some(c => c !== '');
+            resolve(hasLabels ? [cols, ...dataRows] : dataRows);
+          } catch (err) {
+            reject(err);
+          }
+        };
+
+        script.onerror = function () {
+          cleanup();
+          reject(new Error('Gagal memuat script JSONP (cek koneksi/akses publik)'));
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${callbackName}&gid=${SHEET_GID}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function syncFromSpreadsheet() {
+      setSyncLoading(true);
+      document.getElementById('errorBanner').classList.add('hidden');
+      setSyncStatus('Menyinkronkan...', 'text-blue-600', 'Menghubungi Google Sheets...');
+
+      const gvizCsvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`;
+      const exportCsvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+
+      let rows = null;
+      let sourceMethod = '';
+      let lastErr = '';
+
+      // Jalur 1: gviz CSV
+      try {
+        const csvText = await fetchTextWithTimeout(gvizCsvUrl);
+        if (!csvText.trim().startsWith('<!DOCTYPE') && !csvText.trim().startsWith('<html')) {
+          rows = parseCSV(csvText);
+          sourceMethod = 'Live (gviz CSV)';
+        } else {
+          throw new Error('Spreadsheet memerlukan login / belum publik');
+        }
+      } catch (e1) {
+        lastErr = e1.message;
+      }
+
+      // Jalur 2: gviz JSONP (bebas CORS)
+      if (!rows || rows.length === 0) {
+        try {
+          rows = await fetchGvizJsonp();
+          sourceMethod = 'Live (gviz JSONP)';
+        } catch (e2) {
+          lastErr = e2.message;
+        }
+      }
+
+      // Jalur 3: export CSV
+      if (!rows || rows.length === 0) {
+        try {
+          const csvText = await fetchTextWithTimeout(exportCsvUrl);
+          if (!csvText.trim().startsWith('<!DOCTYPE') && !csvText.trim().startsWith('<html')) {
+            rows = parseCSV(csvText);
+            sourceMethod = 'Live (export CSV)';
+          } else {
+            throw new Error('Akses export ditolak / belum publik');
+          }
+        } catch (e3) {
+          lastErr = e3.message;
+        }
+      }
+
+      setSyncLoading(false);
+
+      if (rows && rows.length > 0) {
+        processLoadedRows(rows, sourceMethod);
+        showToast(`Berhasil sinkronisasi ${allMemos.length} memo (${sourceMethod})`, 'success');
+      } else {
+        setSyncStatus('Gagal Sinkron', 'text-rose-600', 'Gunakan Upload CSV cadangan');
+        document.getElementById('errorBannerMsg').textContent = `Detail teknis: ${lastErr}`;
+        document.getElementById('errorBanner').classList.remove('hidden');
+        renderEmptyState('Gagal memuat data. Pastikan sheet bersifat publik atau upload CSV cadangan.');
+        showToast('Gagal memuat dari Google Sheets', 'error');
+      }
+    }
+
+    function handleCsvUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const rows = parseCSV(String(e.target.result || ''));
+          if (rows.length === 0) throw new Error('File CSV kosong');
+          document.getElementById('errorBanner').classList.add('hidden');
+          processLoadedRows(rows, `CSV Lokal (${file.name})`);
+          showToast(`Berhasil memuat ${allMemos.length} memo dari CSV`, 'success');
+        } catch (err) {
+          showToast('Gagal membaca CSV: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function processLoadedRows(rows, sourceLabel) {
+      allMemos = mapRowsToMemos(rows);
+
+      // Update Dropdown Tahun
+      const years = [...new Set(allMemos.map(m => m.tahun).filter(Boolean))].sort((a, b) => b.localeCompare(a, 'id', { numeric: true }));
+      const select = document.getElementById('filterTahun');
+      const prevVal = select.value;
+      select.innerHTML = '<option value="">Semua Tahun</option>' +
+        years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
+      if (years.includes(prevVal)) select.value = prevVal;
+
+      // Update KPI
+      const activeLinks = allMemos.filter(m => m.links.valid).length;
+      document.getElementById('kpiTotal').textContent = allMemos.length.toLocaleString('id-ID');
+      document.getElementById('kpiYears').textContent = years.length.toLocaleString('id-ID');
+      document.getElementById('kpiActiveLinks').textContent = activeLinks.toLocaleString('id-ID');
+      const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      setSyncStatus(`Tersinkron (${timeStr})`, 'text-emerald-600', sourceLabel);
+
+      applyFilters(true);
+    }
+
+    // =========================================================
+    // PENCARIAN, FILTER, SORTING & PAGINATION
+    // =========================================================
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => applyFilters(true), 150);
+    });
+
+    function toggleSort(key) {
+      if (sortKey === key) {
+        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortKey = key;
+        sortDir = key === 'tahun' ? 'desc' : 'asc';
+      }
+      updateSortIcons();
+      applyFilters(false);
+    }
+
+    function updateSortIcons() {
+      ['tahun', 'nomor', 'nama'].forEach(k => {
+        const el = document.getElementById(`sort-${k}`);
+        if (!el) return;
+        if (sortKey === k) {
+          el.textContent = sortDir === 'asc' ? '▲' : '▼';
+          el.className = 'text-blue-600 font-bold';
+        } else {
+          el.textContent = '⇅';
+          el.className = 'text-slate-400';
+        }
+      });
+    }
+
+    function applyFilters(resetPage = false) {
+      const rawQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+      const terms = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
+      const selectedYear = document.getElementById('filterTahun').value;
+
+      filteredMemos = allMemos.filter(m => {
+        if (selectedYear && m.tahun !== selectedYear) return false;
+        if (terms.length > 0) {
+          return terms.every(t => m.searchText.includes(t));
+        }
+        return true;
+      });
+
+      // Sorting
+      const mult = sortDir === 'asc' ? 1 : -1;
+      filteredMemos.sort((a, b) => {
+        const va = String(a[sortKey] || '');
+        const vb = String(b[sortKey] || '');
+        return va.localeCompare(vb, 'id', { numeric: true, sensitivity: 'base' }) * mult;
+      });
+
+      if (resetPage) currentPage = 1;
+      document.getElementById('kpiFilteredNote').textContent = `Menampilkan ${filteredMemos.length.toLocaleString('id-ID')} hasil`;
+      renderCurrentPage();
+    }
+
+    function changePageSize() {
+      pageSize = Number(document.getElementById('pageSizeSelect').value) || 25;
+      currentPage = 1;
+      renderCurrentPage();
+    }
+
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderCurrentPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextPage() {
+      const totalPages = Math.max(1, Math.ceil(filteredMemos.length / pageSize));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderCurrentPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function renderEmptyState(msg) {
+      document.getElementById('tableBody').innerHTML = `
+        <tr><td colspan="5" class="py-12 text-center text-slate-400">${escapeHtml(msg)}</td></tr>
+      `;
+      document.getElementById('mobileCards').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-400">${escapeHtml(msg)}</div>
+      `;
+      document.getElementById('paginationBar').classList.add('hidden');
+    }
+
+    function renderCurrentPage() {
+      const tbody = document.getElementById('tableBody');
+      const mobileContainer = document.getElementById('mobileCards');
+      const paginationBar = document.getElementById('paginationBar');
+
+      if (filteredMemos.length === 0) {
+        renderEmptyState('Tidak ada memo yang sesuai dengan pencarian / filter.');
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filteredMemos.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, filteredMemos.length);
+      const pageItems = filteredMemos.slice(startIdx, endIdx);
+
+      // Render Tabel Desktop
+      tbody.innerHTML = pageItems.map((m, idx) => {
+        const rowNo = startIdx + idx + 1;
+        const actionHtml = m.links.valid
+          ? `
+            <div class="inline-flex items-center justify-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onclick="openPdfModal(${m.id})"
+                class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition cursor-pointer shadow-sm"
+                title="Lihat PDF di halaman ini"
+              >
+                👁️ Lihat
+              </button>
+              <a
+                href="${escapeHtml(m.links.download)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+                class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-medium transition"
+                title="Download file PDF"
+              >
+                ⬇️ Unduh
+              </a>
+              <a
+                href="${escapeHtml(m.links.original)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-medium transition"
+                title="Buka di tab baru"
+              >
+                ↗️
+              </a>
+              <button
+                type="button"
+                onclick="copySingleWa(${m.id})"
+                class="px-2 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 text-xs font-medium transition cursor-pointer"
+                title="Salin info memo ke WA"
+              >
+                WA
+              </button>
+            </div>
+          `
+          : `<span class="text-xs text-slate-400 italic">Tidak ada link PDF</span>`;
+
+        return `
+          <tr class="hover:bg-blue-50/40 transition">
+            <td class="py-3 px-4 text-center text-xs text-slate-400 font-medium">${rowNo}</td>
+            <td class="py-3 px-4">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">
+                ${escapeHtml(m.tahun || '-')}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-700 font-medium">${escapeHtml(m.nomor || '-')}</td>
+            <td class="py-3 px-4 text-slate-900 font-medium">${escapeHtml(m.nama || '-')}</td>
+            <td class="py-3 px-4 text-center">${actionHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Kartu Mobile
+      mobileContainer.innerHTML = pageItems.map((m) => {
+        const actionsMobile = m.links.valid
+          ? `
+            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onclick="openPdfModal(${m.id})"
+                class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+              >
+                👁️ Lihat
+              </button>
+              <a
+                href="${escapeHtml(m.links.download)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+                class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold"
+              >
+                ⬇️ Unduh
+              </a>
+              <a
+                href="${escapeHtml(m.links.original)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold"
+              >
+                ↗️ Tab Baru
+              </a>
+            </div>
+          `
+          : `<div class="pt-2 border-t border-slate-100 text-xs text-slate-400 italic">Tidak ada link PDF</div>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold">
+                ${escapeHtml(m.tahun || '-')}
+              </span>
+              <button
+                type="button"
+                onclick="copySingleWa(${m.id})"
+                class="px-2 py-0.5 rounded-md bg-green-50 text-green-700 border border-green-200 text-[11px] font-semibold cursor-pointer"
+              >
+                Salin WA
+              </button>
+            </div>
+            <div class="font-mono text-xs text-slate-500">${escapeHtml(m.nomor || '-')}</div>
+            <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(m.nama || '-')}</div>
+            ${actionsMobile}
+          </div>
+        `;
+      }).join('');
+
+      // Update Pagination Bar
+      paginationBar.classList.remove('hidden');
+      document.getElementById('pageInfo').textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${filteredMemos.length.toLocaleString('id-ID')} memo`;
+      document.getElementById('pageNumberBadge').textContent = `Hal ${currentPage} / ${totalPages}`;
+      document.getElementById('btnPrevPage').disabled = currentPage <= 1;
+      document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+    }
+
+    // =========================================================
+    // PDF VIEWER MODAL
+    // =========================================================
+    function openPdfModal(memoId) {
+      const memo = allMemos.find(m => m.id === memoId);
+      if (!memo || !memo.links.valid) {
+        showToast('Link PDF tidak valid atau kosong', 'warning');
+        return;
+      }
+
+      document.getElementById('modalTahun').textContent = memo.tahun || '-';
+      document.getElementById('modalNomor').textContent = memo.nomor || '-';
+      const namaEl = document.getElementById('modalNama');
+      namaEl.textContent = memo.nama || '-';
+      namaEl.title = memo.nama || '';
+
+      document.getElementById('modalBtnDownload').href = memo.links.download;
+      document.getElementById('modalBtnNewTab').href = memo.links.original;
+
+      document.getElementById('modalLoader').classList.remove('hidden');
+      document.getElementById('pdfIframe').src = memo.links.preview;
+
+      const modal = document.getElementById('pdfModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideModalLoader() {
+      const loader = document.getElementById('modalLoader');
+      if (loader) loader.classList.add('hidden');
+    }
+
+    const pdfIframeEl = document.getElementById('pdfIframe');
+    if (pdfIframeEl) {
+      pdfIframeEl.addEventListener('load', () => {
+        if (pdfIframeEl.getAttribute('src')) {
+          hideModalLoader();
+        }
+      });
+    }
+
+    function closePdfModal() {
+      const modal = document.getElementById('pdfModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('pdfIframe').src = '';
+      document.body.style.overflow = '';
+    }
+
+    // Tutup modal dengan tombol Escape atau klik area gelap di luar modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePdfModal();
+    });
+    document.getElementById('pdfModal').addEventListener('click', (e) => {
+      if (e.target.id === 'pdfModal') closePdfModal();
+    });
+
+    // =========================================================
+    // SALIN WHATSAPP & KODE EMBED GOOGLE SITES
+    // =========================================================
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      textarea.setAttribute('readonly', '');
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast(successMsg, 'success');
+        } else {
+          showToast('Gagal menyalin teks ke clipboard', 'error');
+        }
+      } catch (err) {
+        showToast('Browser memblokir salin otomatis', 'error');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function copySingleWa(memoId) {
+      const m = allMemos.find(x => x.id === memoId);
+      if (!m) return;
+      const lines = [
+        `*${m.nama || 'Memo'}*`,
+        `Tahun: ${m.tahun || '-'}`,
+        `Nomor: ${m.nomor || '-'}`,
+      ];
+      if (m.links.valid) {
+        lines.push(`Lihat PDF: ${m.links.original}`);
+        lines.push(`Download: ${m.links.download}`);
+      }
+      copyTextToClipboard(lines.join('\n'), 'Info memo disalin untuk WhatsApp!');
+    }
+
+    function copyFilteredToWa() {
+      if (filteredMemos.length === 0) {
+        showToast('Tidak ada data hasil filter untuk disalin', 'warning');
+        return;
+      }
+      const maxItems = 30;
+      const slice = filteredMemos.slice(0, maxItems);
+      const q = document.getElementById('searchInput').value.trim();
+      const y = document.getElementById('filterTahun').value;
+
+      const header = `*Daftar Memo (${filteredMemos.length} ditemukan)*` +
+        (y ? `\nTahun: ${y}` : '') +
+        (q ? `\nKata kunci: "${q}"` : '');
+
+      const body = slice.map((m, idx) =>
+        `${idx + 1}. *${m.nomor || '-'}* (${m.tahun || '-'})\n   ${m.nama || '-'}` +
+        (m.links.valid ? `\n   Link: ${m.links.original}` : '')
+      ).join('\n\n');
+
+      const footer = filteredMemos.length > maxItems
+        ? `\n\n_(Menampilkan ${maxItems} dari ${filteredMemos.length} memo)_`
+        : '';
+
+      copyTextToClipboard(`${header}\n\n${body}${footer}`, `${slice.length} daftar memo disalin untuk WhatsApp!`);
+    }
+
+    function copyEmbedCode() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      copyTextToClipboard(fullHtml, 'Kode HTML lengkap disalin! Siap paste ke Google Sites > Embed Code.');
+    }
+
+    // =========================================================
+    // INISIALISASI SAAT HALAMAN DIMUAT
+    // =========================================================
+    window.onload = function () {
+      updateSortIcons();
+      syncFromSpreadsheet();
+    };
+  </script>
+</body>
+</html>
