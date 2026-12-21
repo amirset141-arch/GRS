@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Sales Cabang Gresik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+
+  <!-- Header Utama -->
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-lg shrink-0">
+          GS
+        </div>
+        <div>
+          <h1 id="judulApp" class="text-base md:text-lg font-bold leading-tight">Performa Sales Cabang Gresik</h1>
+          <p id="subJudul" class="text-xs text-slate-300">Periode: Berjalan • Cut-off Otomatis H-1 (WIB)</p>
+        </div>
+      </div>
+
+      <!-- Kontrol Cut-Off Date, Pencarian & Tombol Reload -->
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+          <span class="text-slate-300 font-medium">Cut-off (H-1):</span>
+          <input type="date" id="cutoffInput" value=""
+            class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer" />
+        </label>
+        <button id="btnH1" type="button"
+          class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+          Set H-1
+        </button>
+        <input type="search" id="searchInput" placeholder="Cari toko / AM / AS / wilayah..."
+          class="bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs rounded-lg px-3 py-1.5 w-48 sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button id="btnReload" type="button"
+          class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition shadow-sm">
+          Muat Data Live
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigasi 7 Tab Report -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex gap-2 overflow-x-auto" id="tabBar">
+      <button data-tab="cabang" class="tab-btn active shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">
+        1. Cabang
+      </button>
+      <button data-tab="harian" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        2. Day
+      </button>
+      <button data-tab="am" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        3. AM
+      </button>
+      <button data-tab="as" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        4. AS
+      </button>
+      <button data-tab="wilayah" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        5. Wilayah
+      </button>
+      <button data-tab="top50" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        6. Top 50 SPD
+      </button>
+      <button data-tab="lowMargin" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        7. Bottom 50 %Margin
+      </button>
+    </div>
+  </nav>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-4">
+    <!-- Status & Tombol Export JPG -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div id="statusText" class="text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+        Menghubungkan ke data live Google Sheets...
+      </div>
+      <button id="btnJpg" type="button"
+        class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+        </svg>
+        Unduh JPG
+      </button>
+    </div>
+
+    <!-- Area yang akan di-capture ke JPG -->
+    <section id="captureArea" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 md:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <h2 id="captureTitle" class="text-base md:text-lg font-extrabold text-slate-900">1. Performa Sales Cabang</h2>
+          <p id="captureSubtitle" class="text-xs text-slate-500">Cabang Gresik • Cut-off: -</p>
+        </div>
+        <span id="badgeMode" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 w-fit">
+          MEMUAT LIVE...
+        </span>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpiGrid">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">SPD Cabang</p>
+          <p id="kpiSales" class="text-lg md:text-xl font-extrabold text-slate-900 mt-1">-</p>
+          <p id="kpiSalesSub" class="text-[11px] text-emerald-700 font-semibold mt-0.5">-</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">%Margin</p>
+          <p id="kpiMargin" class="text-lg md:text-xl font-extrabold text-slate-900 mt-1">-</p>
+          <p id="kpiMarginSub" class="text-[11px] text-blue-700 font-semibold mt-0.5">-</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Actual Sales</p>
+          <p id="kpiSpd" class="text-lg md:text-xl font-extrabold text-slate-900 mt-1">-</p>
+          <p id="kpiSpdSub" class="text-[11px] text-slate-600 font-medium mt-0.5">-</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Toko</p>
+          <p id="kpiToko" class="text-lg md:text-xl font-extrabold text-slate-900 mt-1">-</p>
+          <p id="kpiTokoSub" class="text-[11px] text-slate-600 font-medium mt-0.5">-</p>
+        </div>
+      </div>
+
+      <!-- Tabel Laporan -->
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs md:text-sm border-collapse">
+          <thead id="theadRow" class="bg-slate-900 text-white"></thead>
+          <tbody id="tbodyRows" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzJAcvlusx-mueeHqbPdcvIO-9W7uPma202cnIhCRqCYa8imeMhYJjWeBU-_4vEYmsc/exec";
+
+    const TAB_META = {
+      cabang: { title: "1. Performa Sales Cabang (Total, Reguler, Franchise)" },
+      harian: { title: "2. Laporan Sales Day to Day Cabang" },
+      am: { title: "3. Pencapaian Sales per AM" },
+      as: { title: "4. Pencapaian Sales per AS" },
+      wilayah: { title: "5. Pencapaian Sales per Wilayah" },
+      top50: { title: "6. 50 Toko SPD Tertinggi" },
+      lowMargin: { title: "7. 50 Toko %Margin Terendah" }
+    };
+
+    let activeTab = "cabang";
+    let liveMode = false;
+    let liveLoaded = false;
+    let liveRaw = null;
+    let liveData = { cabang: [], am: [], harian: [], top50: [], as: [], wilayah: [], lowMargin: [] };
+    let sortState = { col: null, dir: 'desc' };
+
+    const num = (v) => {
+      const n = Number(String(v ?? "").replace(/[^0-9.-]+/g, ""));
+      return Number.isFinite(n) ? n : 0;
+    };
+    const fmtRp = (v) => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(num(v));
+    const fmtRpNonZero = (v) => {
+      const n = num(v);
+      return n === 0 ? "" : fmtRp(n);
+    };
+    const fmtMiliar = (v) => {
+      const n = num(v);
+      return n === 0 ? "" : `Rp ${(n / 1e9).toFixed(2).replace(".", ",")} M`;
+    };
+    const fmtPct = (v) => `${num(v).toFixed(2)}%`;
+    const fmtPctNonZero = (v) => {
+      const n = num(v);
+      return n === 0 ? "" : `${n.toFixed(2)}%`;
+    };
+
+    function getHMinus1WIB() {
+      const wibDate = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+      const [y, m, d] = wibDate.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d - 1));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function normalizeDateKey(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      const iso = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (iso) return iso[1];
+      const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+      const p = new Date(s);
+      return Number.isNaN(p.getTime()) ? s : new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(p);
+    }
+
+    function aggregateLiveSales(json) {
+      const cutoff = document.getElementById("cutoffInput").value || getHMinus1WIB();
+      const cutoffDay = Number(cutoff.split("-")[2] || 31);
+
+      const masterMap = new Map();
+      (json.master_toko || []).forEach((m) => {
+        const k = String(m.kode_toko || m.KODE || m.shop || "").trim();
+        if (k) masterMap.set(k, m);
+      });
+
+      const tokoRows = [];
+      let lastDateTokoRows = [];
+
+      // Mode 1: Membaca dari 4 tab awal (data_performa_toko sudah teragregasi per toko)
+      if (Array.isArray(json.data_performa_toko) && json.data_performa_toko.length > 0) {
+        json.data_performa_toko.forEach((r) => {
+          const kode = String(r.kode_toko || r.shop || r.KODE || "").trim();
+          if (!kode) return;
+          const m = masterMap.get(kode) || {};
+          const hariJual = num(r.hari_jual ?? r.hari ?? 0) || 1;
+          const sales = num(r.actual_sales ?? r.sales ?? r.nett);
+          const mrg = num(r.actual_margin ?? r.margin);
+          const spd = num(r.actual_spd ?? r.spd) || (hariJual ? sales / hariJual : sales);
+          // Prioritaskan actual_std / Actual_std; jika hanya ada total struk, bagi dengan hari_jual
+          const rawStd = num(r.Actual_std ?? r.actual_std ?? r.std);
+          const rawStruk = num(r.actual_struk ?? r.struk);
+          const std = rawStd || (rawStruk && hariJual ? rawStruk / hariJual : rawStruk);
+          // Prioritaskan actual_apc / Actual_apc; fallback ke sales/struk atau spd/std
+          const rawApc = num(r.actual_apc ?? r.Actual_apc ?? r.apc);
+          const apc = rawApc || (rawStruk ? sales / rawStruk : (std ? spd / std : 0));
+          const gm = num(r.actual_mrg_pct ?? r.gm_pct) || (sales ? (mrg / sales) * 100 : 0);
+          const target = num(r.target_sales ?? r.target ?? r.target_spd);
+          const targetSpd = num(r.target_spd ?? r.spd_target ?? r.TARGET_SPD) || (num(r.hari_jual) ? target / num(r.hari_jual) : target);
+          const lmSales = num(r.lm_sales ?? r.sales_lm);
+          const lySales = num(r.ly_sales ?? r.sales_ly);
+          const lmSpd = num(r.lm_spd ?? r.spd_lm);
+          const lySpd = num(r.ly_spd ?? r.spd_ly);
+          const gLm = num(r.grw_lm_pct ?? r.growth_lm) || (lmSales ? ((sales - lmSales) / lmSales) * 100 : 0);
+          const gLy = num(r.grw_ly_pct ?? r.growth_ly) || (lySales ? ((sales - lySales) / lySales) * 100 : 0);
+          let rawAch = num(r.ach_spd_pct ?? r.ach_sales_pct ?? r.ach_pct ?? r.acv ?? r.ACV ?? r.ach ?? r.ACH);
+          if (Math.abs(rawAch) > 0 && Math.abs(rawAch) <= 3 && !String(r.ach_spd_pct ?? r.ach_sales_pct ?? r.acv ?? r.ACV ?? "").includes("%")) {
+            rawAch = rawAch * 100;
+          }
+          const ach = rawAch || (targetSpd ? (spd / targetSpd) * 100 : (target ? (sales / target) * 100 : 0));
+
+          tokoRows.push({
+            kode,
+            nama: r.nama_toko || m.nama_toko || m.TOKO || kode,
+            wilayah: r.wilayah || m.wilayah || m.KAB || "-",
+            as: r.kode_as || m.kode_as || m.AS || "-",
+            am: r.kode_am || m.kode_am || m.AM || "-",
+            amName: r.nama_am || m.nama_am || m.AM || "-",
+            tipe: r.tipe_toko || m.tipe_toko || m["TIPE TOKO"] || "REGULER",
+            sales,
+            mrg,
+            std,
+            spd,
+            lmSpd,
+            lySpd,
+            apc,
+            gm,
+            target,
+            targetSpd,
+            gLm,
+            gLy,
+            ach,
+            sto: num(r.last_sto ?? r.sto ?? r.stock),
+            lmSales,
+            lySales
+          });
+        });
+        lastDateTokoRows = tokoRows;
+      } else {
+        // Mode 2 (Fallback): Membaca dari tab src_* mentah
+        const filterSales = (rows = []) => rows.filter((r) => {
+          const k = normalizeDateKey(r.tanggal || r.TGL || "");
+          return k ? k <= cutoff : true;
+        });
+
+        const salesBerjalanFiltered = filterSales(json.sales_berjalan);
+        const maxDate = salesBerjalanFiltered.reduce((mx, r) => {
+          const k = normalizeDateKey(r.tanggal || r.TGL || "");
+          return k && k > mx ? k : mx;
+        }, "");
+
+        const aggToko = (rows) => {
+          const map = new Map();
+          rows.forEach((r) => {
+            const kode = String(r.shop || r.kode_toko || r.KODE || "").trim();
+            if (!kode) return;
+            if (!map.has(kode)) map.set(kode, { sales: 0, margin: 0, struk: 0, hari: 0, sto: 0, lastDate: "" });
+            const it = map.get(kode);
+            it.sales += num(r.nett || r.sales);
+            it.margin += num(r.margin);
+            it.struk += num(r.struk);
+            it.hari = Math.max(it.hari, num(r.hari_jual || 1));
+            const tgl = normalizeDateKey(r.tanggal || "");
+            if (tgl >= it.lastDate) { it.lastDate = tgl; it.sto = num(r.stock || r.sto); }
+          });
+          return map;
+        };
+
+        const aggNow = aggToko(salesBerjalanFiltered);
+        const aggLastDate = maxDate
+          ? aggToko(salesBerjalanFiltered.filter((r) => normalizeDateKey(r.tanggal || r.TGL || "") === maxDate))
+          : aggNow;
+        const aggLm = aggToko(filterSales(json.sales_lm));
+        const aggLy = aggToko(filterSales(json.sales_ly));
+
+        const allCodes = new Set([...aggNow.keys(), ...masterMap.keys()]);
+        allCodes.forEach((kode) => {
+          const n = aggNow.get(kode) || { sales: 0, margin: 0, struk: 0, hari: 1, sto: 0 };
+          const lm = aggLm.get(kode) || { sales: 0 };
+          const ly = aggLy.get(kode) || { sales: 0 };
+          const m = masterMap.get(kode) || {};
+          const spd = n.hari ? n.sales / n.hari : n.sales;
+          const std = n.hari ? n.struk / n.hari : n.struk;
+          const gLm = lm.sales ? ((n.sales - lm.sales) / lm.sales) * 100 : 0;
+          const gLy = ly.sales ? ((n.sales - ly.sales) / ly.sales) * 100 : 0;
+          const lmSpd = n.hari ? lm.sales / n.hari : lm.sales;
+          const lySpd = n.hari ? ly.sales / n.hari : ly.sales;
+          tokoRows.push({
+            kode,
+            nama: m.nama_toko || m.TOKO || kode,
+            wilayah: m.wilayah || m.KAB || "-",
+            as: m.kode_as || m.AS || "-",
+            am: m.kode_am || m.AM || "-",
+            amName: m.nama_am || m.AM || "-",
+            tipe: m.tipe_toko || m["TIPE TOKO"] || "REGULER",
+            sales: n.sales, mrg: n.margin, std,
+            spd, lmSpd, lySpd,
+            apc: n.struk ? n.sales / n.struk : 0,
+            gm: n.sales ? (n.margin / n.sales) * 100 : 0,
+            target: num(m.target_sales || m.target || 0),
+            targetSpd: num(m.target_spd || m.spd_target || 0),
+            gLm, gLy,
+            ach: num(m.target_spd || m.spd_target) ? (spd / num(m.target_spd || m.spd_target)) * 100 : (num(m.target_sales || m.target) ? (n.sales / num(m.target_sales || m.target)) * 100 : 0),
+            sto: n.sto, lmSales: lm.sales, lySales: ly.sales
+          });
+        });
+
+        // Khusus Top 50 SPD & Bottom 50 %Margin: ambil hanya dari tanggal terakhir
+        lastDateTokoRows = [];
+        aggLastDate.forEach((n, kode) => {
+          const m = masterMap.get(kode) || {};
+          const spd = n.hari ? n.sales / n.hari : n.sales;
+          const std = n.hari ? n.struk / n.hari : n.struk;
+          lastDateTokoRows.push({
+            kode,
+            nama: m.nama_toko || m.TOKO || kode,
+            wilayah: m.wilayah || m.KAB || "-",
+            as: m.kode_as || m.AS || "-",
+            am: m.kode_am || m.AM || "-",
+            amName: m.nama_am || m.AM || "-",
+            tipe: m.tipe_toko || m["TIPE TOKO"] || "REGULER",
+            sales: n.sales, mrg: n.margin, std,
+            spd, lmSpd: 0, lySpd: 0,
+            apc: n.struk ? n.sales / n.struk : 0,
+            gm: n.sales ? (n.margin / n.sales) * 100 : 0,
+            target: num(m.target_sales || m.target || 0),
+            targetSpd: num(m.target_spd || m.spd_target || 0),
+            gLm: 0, gLy: 0,
+            ach: num(m.target_spd || m.spd_target) ? (spd / num(m.target_spd || m.spd_target)) * 100 : (num(m.target_sales || m.target) ? (n.sales / num(m.target_sales || m.target)) * 100 : 0),
+            sto: n.sto, lmSales: 0, lySales: 0
+          });
+        });
+      }
+
+      liveData.cabang = ["ALL", "REGULER", "FRANCHISE"].map((t) => {
+        const sub = t === "ALL" ? tokoRows : tokoRows.filter((r) => String(r.tipe).toUpperCase().includes(t));
+        const act = sub.reduce((s, r) => s + r.sales, 0);
+        const mrg = sub.reduce((s, r) => s + r.mrg, 0);
+        const lm = sub.reduce((s, r) => s + r.lmSales, 0);
+        const ly = sub.reduce((s, r) => s + r.lySales, 0);
+        const target = sub.reduce((s, r) => s + r.target, 0);
+        const targetSpd = sub.length ? sub.reduce((s, r) => s + (r.targetSpd || 0), 0) / sub.length : 0;
+        const spd = sub.length ? sub.reduce((s, r) => s + r.spd, 0) / sub.length : 0;
+        const lmSpd = sub.length ? sub.reduce((s, r) => s + r.lmSpd, 0) / sub.length : 0;
+        const lySpd = sub.length ? sub.reduce((s, r) => s + r.lySpd, 0) / sub.length : 0;
+        const std = sub.length ? sub.reduce((s, r) => s + r.std, 0) / sub.length : 0;
+        const apc = std ? spd / std : (sub.length ? sub.reduce((s, r) => s + r.apc, 0) / sub.length : 0);
+        const ach = target ? (act / target) * 100 : (targetSpd ? (spd / targetSpd) * 100 : 0);
+        return {
+          k: t === "ALL" ? "SALES CABANG (TOTAL)" : `SALES CABANG (${t})`,
+          ly, lm, act, mrg, spd, lmSpd, lySpd, std, apc,
+          gm: act ? (mrg / act) * 100 : 0,
+          gLm: lm ? ((act - lm) / lm) * 100 : 0,
+          gLy: ly ? ((act - ly) / ly) * 100 : 0,
+          target,
+          targetSpd,
+          ach
+        };
+      });
+
+      const harianSource = (Array.isArray(json.view_harian_aktif) && json.view_harian_aktif.length > 0)
+        ? json.view_harian_aktif
+        : (Array.isArray(json.data_harian_cabang) && json.data_harian_cabang.length > 0)
+          ? json.data_harian_cabang
+          : (json.harian_cabang || []);
+
+      liveData.harian = harianSource
+        .filter((r) => {
+          const raw = r.tanggal || r.TGL || r.DATE;
+          const k = normalizeDateKey(raw);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k)) return k <= cutoff;
+          const d = Number(String(raw || "").replace(/\D+/g, ""));
+          return d > 0 ? d <= cutoffDay : true;
+        })
+        .map((r) => {
+          // Helper pencari kolom fleksibel (abaikan huruf besar/kecil & spasi)
+          const pick = (keys) => {
+            const entries = Object.entries(r);
+            for (const target of keys) {
+              const tLow = target.toLowerCase().trim();
+              const found = entries.find(([k]) => k.toLowerCase().trim() === tLow);
+              if (found && found[1] !== "" && found[1] !== null && found[1] !== undefined) return found[1];
+            }
+            // Fallback: cari yang mengandung kata kunci
+            for (const target of keys) {
+              const tLow = target.toLowerCase().trim();
+              const found = entries.find(([k]) => k.toLowerCase().includes(tLow));
+              if (found && found[1] !== "" && found[1] !== null && found[1] !== undefined) return found[1];
+            }
+            return 0;
+          };
+
+          const spd = num(pick(["actual_spd", "spd bulan ini", "spd actual", "actual spd", "spd"]));
+          const lmSpd = num(pick(["lm_spd", "spd lm", "lm spd"]));
+          const lySpd = num(pick(["ly_spd", "spd ly", "ly spd"]));
+          const target = num(pick(["target_spd", "target spd", "target"]));
+          const std = num(pick(["Actual_std", "actual_std", "std actual", "actual std", "std", "struk", "actual_struk"]));
+          const rawApc = num(pick(["actual_apc", "Actual_apc", "apc actual", "actual apc", "apc"]));
+          const apc = rawApc || (std ? spd / std : 0);
+
+          let rawGm = num(pick(["actual_mrg_pct", "actual %mrg", "%mrg", "%margin", "mrg %", "gm_pct", "margin %"]));
+          // Jika di sheet berbentuk rasio desimal (contoh 0.214 -> 21.4%)
+          if (Math.abs(rawGm) > 0 && Math.abs(rawGm) < 1) {
+            rawGm = rawGm * 100;
+          }
+
+          return {
+            tgl: r.tanggal || r.TGL || r.DATE || "-",
+            hari: r.hari || r.DAY || "-",
+            spd, lmSpd, lySpd, std, apc,
+            targetSpd: target,
+            gm: rawGm,
+            gLm: lmSpd ? ((spd - lmSpd) / lmSpd) * 100 : 0,
+            gLy: lySpd ? ((spd - lySpd) / lySpd) * 100 : 0,
+            ach: target ? (spd / target) * 100 : 0
+          };
+        });
+
+      liveData.top50 = [...lastDateTokoRows].sort((a, b) => b.spd - a.spd).slice(0, 50).map((r, i) => ({ rank: i + 1, ...r }));
+      liveData.lowMargin = [...lastDateTokoRows].filter((r) => r.sales > 0).sort((a, b) => a.gm - b.gm).slice(0, 50).map((r, i) => ({ rank: i + 1, ...r }));
+
+      const groupBy = (keyFn) => {
+        const g = new Map();
+        tokoRows.forEach((r) => {
+          const k = keyFn(r);
+          if (!g.has(k)) g.set(k, { key: k, toko: 0, sales: 0, mrg: 0, spdSum: 0, lmSpdSum: 0, lySpdSum: 0, targetSpdSum: 0, stdSum: 0, target: 0, lmSales: 0, lySales: 0 });
+          const it = g.get(k);
+          it.toko += 1; it.sales += r.sales; it.mrg += r.mrg; it.spdSum += r.spd; it.lmSpdSum += r.lmSpd; it.lySpdSum += r.lySpd; it.targetSpdSum += (r.targetSpd || 0); it.stdSum += r.std; it.target += r.target; it.lmSales += r.lmSales; it.lySales += r.lySales;
+        });
+        return [...g.values()].sort((a, b) => b.sales - a.sales);
+      };
+
+      liveData.am = groupBy((r) => `${r.am}|${r.amName}`).map((g, i) => {
+        const [kode, nama] = g.key.split("|");
+        const spd = g.toko ? g.spdSum / g.toko : 0;
+        const lmSpd = g.toko ? g.lmSpdSum / g.toko : 0;
+        const lySpd = g.toko ? g.lySpdSum / g.toko : 0;
+        const targetSpd = g.toko ? g.targetSpdSum / g.toko : 0;
+        const std = g.toko ? g.stdSum / g.toko : 0;
+        const ach = g.target ? (g.sales / g.target) * 100 : (targetSpd ? (spd / targetSpd) * 100 : 0);
+        return {
+          rank: i + 1, kode, nama, toko: g.toko,
+          spd, lmSpd, lySpd, targetSpd, std, apc: std ? spd / std : 0,
+          gm: g.sales ? (g.mrg / g.sales) * 100 : 0,
+          gLm: g.lmSales ? ((g.sales - g.lmSales) / g.lmSales) * 100 : 0,
+          gLy: g.lySales ? ((g.sales - g.lySales) / g.lySales) * 100 : 0,
+          ach
+        };
+      });
+      liveData.as = groupBy((r) => r.as).map((g, i) => {
+        const spd = g.toko ? g.spdSum / g.toko : 0;
+        const lmSpd = g.toko ? g.lmSpdSum / g.toko : 0;
+        const lySpd = g.toko ? g.lySpdSum / g.toko : 0;
+        const targetSpd = g.toko ? g.targetSpdSum / g.toko : 0;
+        const std = g.toko ? g.stdSum / g.toko : 0;
+        const ach = g.target ? (g.sales / g.target) * 100 : (targetSpd ? (spd / targetSpd) * 100 : 0);
+        return {
+          rank: i + 1, as: g.key, toko: g.toko,
+          spd, lmSpd, lySpd, targetSpd, std, apc: std ? spd / std : 0,
+          gm: g.sales ? (g.mrg / g.sales) * 100 : 0,
+          gLm: g.lmSales ? ((g.sales - g.lmSales) / g.lmSales) * 100 : 0,
+          gLy: g.lySales ? ((g.sales - g.lySales) / g.lySales) * 100 : 0,
+          ach
+        };
+      });
+      liveData.wilayah = groupBy((r) => r.wilayah).map((g, i) => {
+        const spd = g.toko ? g.spdSum / g.toko : 0;
+        const lmSpd = g.toko ? g.lmSpdSum / g.toko : 0;
+        const lySpd = g.toko ? g.lySpdSum / g.toko : 0;
+        const targetSpd = g.toko ? g.targetSpdSum / g.toko : 0;
+        const std = g.toko ? g.stdSum / g.toko : 0;
+        const ach = g.target ? (g.sales / g.target) * 100 : (targetSpd ? (spd / targetSpd) * 100 : 0);
+        return {
+          rank: i + 1, wilayah: g.key, toko: g.toko,
+          spd, lmSpd, lySpd, targetSpd, std, apc: std ? spd / std : 0,
+          gm: g.sales ? (g.mrg / g.sales) * 100 : 0,
+          gLm: g.lmSales ? ((g.sales - g.lmSales) / g.lmSales) * 100 : 0,
+          gLy: g.lySales ? ((g.sales - g.lySales) / g.lySales) * 100 : 0,
+          ach
+        };
+      });
+    }
+
+    function colorBadgePct(val) {
+      const n = num(val);
+      if (n === 0) return "";
+      const cls = n > 0 ? "text-emerald-700 bg-emerald-50" : "text-rose-700 bg-rose-50";
+      return `<span class="px-2 py-0.5 rounded font-semibold ${cls}">${n > 0 ? "+" : ""}${n.toFixed(2)}%</span>`;
+    }
+
+    function render() {
+      const cutoff = document.getElementById("cutoffInput").value || getHMinus1WIB();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const src = liveData;
+
+      document.getElementById("captureTitle").textContent = TAB_META[activeTab].title;
+      document.getElementById("captureSubtitle").textContent = `Cabang Gresik • Cut-off: <= ${cutoff}`;
+      const badge = document.getElementById("badgeMode");
+      badge.textContent = liveLoaded ? "LIVE SPREADSHEET" : "MENUNGGU DATA LIVE";
+      badge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold w-fit ${liveLoaded ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"}`;
+
+      // Update 4 Kartu KPI Utama di Dashboard
+      const totalRow = src.cabang[0];
+      if (totalRow) {
+        document.getElementById("kpiSales").textContent = num(totalRow.spd) ? `Rp ${fmtRp(totalRow.spd)}` : "-";
+        document.getElementById("kpiSalesSub").textContent = num(totalRow.targetSpd)
+          ? `Target: Rp ${fmtRp(totalRow.targetSpd)} (${fmtPct(totalRow.ach)})`
+          : "Rata-rata per toko";
+        document.getElementById("kpiMargin").textContent = num(totalRow.gm) ? fmtPct(totalRow.gm) : "-";
+        document.getElementById("kpiMarginSub").textContent = num(totalRow.mrg)
+          ? `Margin: ${fmtMiliar(totalRow.mrg)}`
+          : "-";
+        document.getElementById("kpiSpd").textContent = num(totalRow.act) ? fmtMiliar(totalRow.act) : "-";
+        const gParts = [];
+        if (num(totalRow.gLm)) gParts.push(`LM: ${totalRow.gLm > 0 ? "+" : ""}${totalRow.gLm.toFixed(2)}%`);
+        if (num(totalRow.gLy)) gParts.push(`LY: ${totalRow.gLy > 0 ? "+" : ""}${totalRow.gLy.toFixed(2)}%`);
+        document.getElementById("kpiSpdSub").textContent = gParts.length ? gParts.join(" | ") : "-";
+      }
+      const totalTokoCount = src.wilayah.reduce((s, w) => s + num(w.toko), 0) || src.am.reduce((s, a) => s + num(a.toko), 0);
+      document.getElementById("kpiToko").textContent = totalTokoCount ? fmtRp(totalTokoCount) : "-";
+      document.getElementById("kpiTokoSub").textContent = `Aktif s/d ${cutoff}`;
+
+      // Tampilkan info diagnostik header sheet harian bila STD masih kosong di tab Day
+      if (activeTab === "harian" && liveLoaded && liveRaw) {
+        const hSrc = (Array.isArray(liveRaw.view_harian_aktif) && liveRaw.view_harian_aktif.length > 0)
+          ? liveRaw.view_harian_aktif
+          : (Array.isArray(liveRaw.data_harian_cabang) && liveRaw.data_harian_cabang.length > 0)
+            ? liveRaw.data_harian_cabang
+            : (liveRaw.harian_cabang || []);
+        const hasStd = src.harian.some((r) => num(r.std) > 0);
+        if (!hasStd && hSrc.length > 0) {
+          document.getElementById("statusText").textContent = `Info Header Sheet Harian: ${Object.keys(hSrc[0]).join(" | ")}`;
+        }
+      }
+
+      let headers = [];
+      let rows = [];
+      if (activeTab === "cabang") {
+        headers = ["Kategori", "SPD LY", "SPD LM", "Target SPD", "SPD", "STD", "APC", "%Margin", "Growth LM", "Growth LY", "Achieve"];
+        rows = src.cabang.map((r) => [
+          `<span class="font-bold text-slate-900">${r.k}</span>`,
+          fmtRpNonZero(r.lySpd),
+          fmtRpNonZero(r.lmSpd),
+          fmtRpNonZero(r.targetSpd),
+          num(r.spd) ? `<span class="font-bold">${fmtRp(r.spd)}</span>` : "",
+          fmtRpNonZero(r.std),
+          fmtRpNonZero(r.apc),
+          fmtPctNonZero(r.gm),
+          colorBadgePct(r.gLm),
+          colorBadgePct(r.gLy),
+          fmtPctNonZero(r.ach)
+        ]);
+      } else if (activeTab === "harian") {
+        headers = ["Tanggal", "Hari", "SPD LY", "SPD LM", "Target SPD", "SPD", "STD", "APC", "%Margin", "Growth LM", "Growth LY", "Achieve"];
+        rows = src.harian.map((r) => [
+          r.tgl, r.hari,
+          fmtRpNonZero(r.lySpd),
+          fmtRpNonZero(r.lmSpd),
+          fmtRpNonZero(r.targetSpd),
+          num(r.spd) ? `<span class="font-bold">${fmtRp(r.spd)}</span>` : "",
+          fmtRpNonZero(r.std),
+          fmtRpNonZero(r.apc),
+          fmtPctNonZero(r.gm),
+          colorBadgePct(r.gLm),
+          colorBadgePct(r.gLy),
+          fmtPctNonZero(r.ach)
+        ]);
+      } else if (activeTab === "am") {
+        headers = ["Rank", "AM", "Nama AM", "Toko", "SPD LY", "SPD LM", "Target SPD", "SPD", "STD", "APC", "%Margin", "Growth LM", "Growth LY", "Achieve"];
+        rows = src.am.map((r) => [
+          r.rank, r.kode, r.nama, fmtRpNonZero(r.toko),
+          fmtRpNonZero(r.lySpd),
+          fmtRpNonZero(r.lmSpd),
+          fmtRpNonZero(r.targetSpd),
+          num(r.spd) ? `<span class="font-bold">${fmtRp(r.spd)}</span>` : "",
+          fmtRpNonZero(r.std),
+          fmtRpNonZero(r.apc),
+          fmtPctNonZero(r.gm),
+          colorBadgePct(r.gLm),
+          colorBadgePct(r.gLy),
+          fmtPctNonZero(r.ach)
+        ]);
+      } else if (activeTab === "as") {
+        headers = ["Rank", "AS", "Toko", "SPD LY", "SPD LM", "Target SPD", "SPD", "STD", "APC", "%Margin", "Growth LM", "Growth LY", "Achieve"];
+        rows = src.as.map((r) => [
+          r.rank, r.as, fmtRpNonZero(r.toko),
+          fmtRpNonZero(r.lySpd),
+          fmtRpNonZero(r.lmSpd),
+          fmtRpNonZero(r.targetSpd),
+          num(r.spd) ? `<span class="font-bold">${fmtRp(r.spd)}</span>` : "",
+          fmtRpNonZero(r.std),
+          fmtRpNonZero(r.apc),
+          fmtPctNonZero(r.gm),
+          colorBadgePct(r.gLm),
+          colorBadgePct(r.gLy),
+          fmtPctNonZero(r.ach)
+        ]);
+      } else if (activeTab === "wilayah") {
+        headers = ["Rank", "Wilayah", "Toko", "SPD LY", "SPD LM", "Target SPD", "SPD", "STD", "APC", "%Margin", "Growth LM", "Growth LY", "Achieve"];
+        rows = src.wilayah.map((r) => [
+          r.rank, r.wilayah, fmtRpNonZero(r.toko),
+          fmtRpNonZero(r.lySpd),
+          fmtRpNonZero(r.lmSpd),
+          fmtRpNonZero(r.targetSpd),
+          num(r.spd) ? `<span class="font-bold">${fmtRp(r.spd)}</span>` : "",
+          fmtRpNonZero(r.std),
+          fmtRpNonZero(r.apc),
+          fmtPctNonZero(r.gm),
+          colorBadgePct(r.gLm),
+          colorBadgePct(r.gLy),
+          fmtPctNonZero(r.ach)
+        ]);
+      } else if (activeTab === "top50") {
+        headers = ["Rank", "Toko", "Nama", "Wilayah", "AS", "AM", "Target SPD", "SPD", "STD", "APC", "%Margin", "Achieve"];
+        rows = src.top50.map((r) => [
+          r.rank, r.kode, r.nama, r.wilayah, r.as, r.am,
+          fmtRpNonZero(r.targetSpd),
+          num(r.spd) ? `<span class="font-bold">${fmtRp(r.spd)}</span>` : "",
+          fmtRpNonZero(r.std),
+          fmtRpNonZero(r.apc),
+          fmtPctNonZero(r.gm),
+          fmtPctNonZero(r.ach)
+        ]);
+      } else if (activeTab === "lowMargin") {
+        headers = ["Rank", "Toko", "Nama", "Wilayah", "AS", "AM", "Target SPD", "SPD", "STD", "APC", "%Margin", "Achieve"];
+        rows = src.lowMargin.map((r) => [
+          r.rank, r.kode, r.nama, r.wilayah, r.as, r.am,
+          fmtRpNonZero(r.targetSpd),
+          fmtRpNonZero(r.spd),
+          fmtRpNonZero(r.std),
+          fmtRpNonZero(r.apc),
+          num(r.gm) ? `<span class="px-2 py-0.5 rounded font-bold text-rose-700 bg-rose-50">${fmtPct(r.gm)}</span>` : "",
+          fmtPctNonZero(r.ach)
+        ]);
+      }
+
+      const filtered = !q ? rows : rows.filter((r) => r.some((c) => String(c).toLowerCase().includes(q)));
+
+      // Pengurutan (Sorting) berdasarkan kolom yang diklik
+      const parseSortVal = (val) => {
+        const rawText = String(val ?? "").replace(/<[^>]+>/g, "").trim();
+        if (rawText === "" || rawText === "-") return -Infinity;
+        const cleaned = rawText.replace(/[%+,Rp\s]/gi, "").replace(/\./g, "").replace(",", ".");
+        const n = Number(cleaned);
+        if (Number.isFinite(n) && cleaned !== "") return n;
+        return rawText.toLowerCase();
+      };
+
+      const sortedRows = [...filtered];
+      if (sortState.col !== null && sortState.col < headers.length) {
+        sortedRows.sort((a, b) => {
+          const va = parseSortVal(a[sortState.col]);
+          const vb = parseSortVal(b[sortState.col]);
+          if (typeof va === "number" && typeof vb === "number") {
+            return sortState.dir === "asc" ? va - vb : vb - va;
+          }
+          const sa = String(va);
+          const sb = String(vb);
+          return sortState.dir === "asc" ? sa.localeCompare(sb) : sb.localeCompare(sa);
+        });
+      }
+
+      document.getElementById("theadRow").innerHTML = `<tr>${headers.map((h, i) => {
+        const isActive = sortState.col === i;
+        const arrow = isActive ? (sortState.dir === "asc" ? " ▲" : " ▼") : " ↕";
+        return `<th data-col="${i}" class="px-3 py-2.5 text-left font-semibold whitespace-nowrap cursor-pointer hover:bg-slate-800 select-none transition">${h}<span class="text-[10px] ${isActive ? "text-blue-400" : "text-slate-400"}">${arrow}</span></th>`;
+      }).join("")}</tr>`;
+
+      document.getElementById("tbodyRows").innerHTML = sortedRows.length
+        ? sortedRows.map((r) => `<tr class="hover:bg-slate-50">${r.map((c) => `<td class="px-3 py-2 whitespace-nowrap">${c}</td>`).join("")}</tr>`).join("")
+        : `<tr><td colspan="${headers.length}" class="px-3 py-6 text-center text-slate-500">Data kosong atau tidak ada yang cocok. Pastikan URL Web App & nama kolom sheet sudah sesuai.</td></tr>`;
+    }
+
+    async function loadLive() {
+      const statusEl = document.getElementById("statusText");
+      statusEl.textContent = "Menghubungkan ke Google Apps Script (?action=all)...";
+      try {
+        const res = await fetch(`${API_URL}?action=all`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal membaca API");
+        liveRaw = json;
+        liveMode = true;
+        liveLoaded = true;
+        if (json.config?.APP_NAME) document.getElementById("judulApp").textContent = json.config.APP_NAME;
+        if (json.config?.PERIODE_LAPORAN) document.getElementById("subJudul").textContent = `Periode: ${json.config.PERIODE_LAPORAN} • Cut-off H-1 (WIB)`;
+        aggregateLiveSales(json);
+        const jmlPerforma = (json.data_performa_toko || []).length;
+        const jmlBerjalan = (json.sales_berjalan || []).length;
+        const jmlMaster = (json.master_toko || []).length;
+        statusEl.textContent = jmlPerforma > 0
+          ? `Live terhubung (4 tab awal)! ${jmlPerforma} performa toko & ${jmlMaster} master toko dimuat.`
+          : `Live terhubung (tab src_*)! ${jmlBerjalan} baris berjalan & ${jmlMaster} master toko dimuat.`;
+        render();
+      } catch (err) {
+        statusEl.textContent = `Gagal memuat live (${err.message}). Silakan coba klik "Muat Data Live" lagi.`;
+        render();
+      }
+    }
+
+    async function exportJpg() {
+      if (typeof html2canvas === "undefined") return;
+      const cutoff = document.getElementById("cutoffInput").value || getHMinus1WIB();
+      const canvas = await html2canvas(document.getElementById("captureArea"), { scale: 2, backgroundColor: "#ffffff" });
+      const a = document.createElement("a");
+      a.download = `laporan_${activeTab}_${cutoff}.jpg`;
+      a.href = canvas.toDataURL("image/jpeg", 0.92);
+      a.click();
+    }
+
+    document.getElementById("tabBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.className = "tab-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      });
+      btn.className = "tab-btn active shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white transition";
+      activeTab = btn.dataset.tab;
+      sortState = { col: null, dir: 'desc' };
+      render();
+    });
+
+    document.getElementById("theadRow").addEventListener("click", (e) => {
+      const th = e.target.closest("th[data-col]");
+      if (!th) return;
+      const col = Number(th.dataset.col);
+      if (sortState.col === col) {
+        sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+      } else {
+        sortState.col = col;
+        sortState.dir = "desc";
+      }
+      render();
+    });
+
+    document.getElementById("cutoffInput").value = getHMinus1WIB();
+    document.getElementById("btnH1").addEventListener("click", () => {
+      document.getElementById("cutoffInput").value = getHMinus1WIB();
+      if (liveMode && liveRaw) aggregateLiveSales(liveRaw);
+      render();
+    });
+    document.getElementById("cutoffInput").addEventListener("change", () => {
+      if (liveMode && liveRaw) aggregateLiveSales(liveRaw);
+      render();
+    });
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("btnReload").addEventListener("click", loadLive);
+    document.getElementById("btnJpg").addEventListener("click", exportJpg);
+
+    loadLive();
+  </script>
+</body>
+</html>
