@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Item Seasonal 2026 - Indomaret Natal & Tahun Baru</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --idm-blue: #00529B;
+      --idm-red: #D91E2A;
+      --idm-yellow: #FFCC00;
+      --xmas-green: #0B4F30;
+      --xmas-red: #8B1A1A;
+      --xmas-gold: #D4AF37;
+      --bg: #F3F6F4;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --text: #1E293B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      min-height: 100vh;
+    }
+
+    /* Header Tema Natal & Tahun Baru */
+    .header {
+      background: linear-gradient(125deg, var(--xmas-green) 0%, #083B24 50%, var(--xmas-red) 100%);
+      color: #fff;
+      padding: 12px 20px;
+      border-bottom: 5px solid var(--xmas-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .snow-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, #fff 80%, transparent),
+        radial-gradient(2px 2px at 30% 60%, #fff 80%, transparent),
+        radial-gradient(3px 3px at 55% 30%, #fff 80%, transparent),
+        radial-gradient(2px 2px at 80% 70%, #fff 80%, transparent),
+        radial-gradient(2px 2px at 92% 25%, #fff 80%, transparent);
+      opacity: 0.4;
+      animation: snowFall 8s linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-10px); }
+      100% { transform: translateY(15px); }
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 1;
+    }
+    .mascot-box {
+      width: 66px;
+      height: 66px;
+      background: rgba(255,255,255,0.14);
+      border: 2px solid var(--xmas-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      animation: floatBob 2.8s ease-in-out infinite;
+    }
+    .wave-hand {
+      transform-origin: 48px 42px;
+      animation: wave 1.4s ease-in-out infinite;
+    }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes wave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-22deg); }
+    }
+    .brand-bar {
+      display: inline-flex;
+      border-radius: 4px;
+      overflow: hidden;
+      font-weight: 800;
+      font-size: 10px;
+      margin-bottom: 3px;
+    }
+    .brand-bar span { padding: 2px 7px; }
+    .b-blue { background: var(--idm-blue); }
+    .b-red { background: var(--idm-red); }
+    .b-yellow { background: var(--idm-yellow); color: #111; }
+    .header h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+    .header .sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .meta-badge {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(212,175,55,0.65);
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-align: right;
+      font-size: 11px;
+      z-index: 1;
+    }
+
+    /* SPA Layout: Sidebar KIRI + Konten KANAN */
+    .app-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1620px;
+      margin: 0 auto;
+    }
+    .left-sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--xmas-red);
+      border-radius: 10px;
+      padding: 12px;
+      position: sticky;
+      top: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .main-content { flex: 1; min-width: 0; }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--xmas-green);
+      border-bottom: 1px dashed var(--xmas-gold);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tab-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      margin-bottom: 5px;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { background: #ECFDF5; border-color: var(--xmas-green); }
+    .tab-btn.active {
+      background: linear-gradient(90deg, var(--xmas-green), #126942);
+      color: #fff;
+      border-color: var(--xmas-gold);
+      box-shadow: 0 2px 6px rgba(11,79,48,0.25);
+    }
+    .sidebar-divider { border: 0; border-top: 1px solid #E2E8F0; margin: 10px 0; }
+    .filter-group { margin-bottom: 8px; }
+    .filter-group label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .filter-group input, .filter-group select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      background: #fff;
+    }
+    .btn-action {
+      width: 100%;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn-refresh { background: var(--xmas-red); color: #fff; }
+    .btn-refresh:hover { background: #6f1414; }
+    .btn-reset { background: #64748B; color: #fff; }
+    .btn-reset:hover { background: #475569; }
+
+    /* Animasi Transisi SPA Page */
+    .spa-page { animation: fadeInPage 0.25s ease-out; }
+    @keyframes fadeInPage {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* KPI / Resume per Kolom */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--xmas-green);
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-card.red { border-left-color: var(--xmas-red); }
+    .kpi-card.gold { border-left-color: var(--xmas-gold); }
+    .kpi-card.blue { border-left-color: var(--idm-blue); }
+    .kpi-label { font-size: 10px; color: #64748B; font-weight: 700; text-transform: uppercase; }
+    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 3px; color: #0F172A; }
+    .kpi-sub { font-size: 10px; color: #0B4F30; font-weight: 700; margin-top: 2px; }
+
+    /* 3 Grafik: Bar + Horizontal % + Pie Sales */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      height: 245px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--xmas-green);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .chart-box { flex: 1; position: relative; min-height: 0; }
+
+    /* Card & Tabel Sortable */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .card-title {
+      background: linear-gradient(90deg, var(--xmas-green), #0F172A);
+      color: #fff;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sort-hint { font-size: 10px; font-weight: 600; color: var(--idm-yellow); }
+    .table-wrap { overflow-x: auto; max-height: 60vh; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 11px; }
+    th, td { border: 1px solid #94A3B8; padding: 5px 7px; text-align: right; }
+    th {
+      background: var(--idm-yellow);
+      color: #000;
+      font-weight: 800;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    th.sub-hdr { background: #FFF59D; top: 24px; }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { background: #FACC15; }
+    .sort-icon { font-size: 9px; margin-left: 3px; opacity: 0.7; }
+    td.left, th.left { text-align: left; }
+    td.center, th.center { text-align: center; }
+    tr.row-group td { background: #E2E8F0; font-weight: 800; text-align: left; color: var(--xmas-green); }
+    tr.row-subtotal td { background: #FEF08A; font-weight: 800; }
+    tr.row-total td {
+      background: #FDE047;
+      font-weight: 800;
+      border-top: 2px solid #000;
+      border-bottom: 2px solid #000;
+    }
+    .pct-high { background: #DCFCE7; color: #166534; font-weight: 700; }
+    .pct-mid { background: #FEF3C7; color: #92400E; font-weight: 700; }
+    .pct-low { background: #FEE2E2; color: #991B1B; font-weight: 700; }
+    .hidden { display: none !important; }
+    .loading {
+      text-align: center;
+      padding: 36px 20px;
+      font-weight: 700;
+      color: var(--xmas-green);
+      font-size: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+    .loading.error {
+      color: #991B1B;
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+    .loading code {
+      background: rgba(0,0,0,0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+    @media (max-width: 1100px) {
+      .charts-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 820px) {
+      .app-layout { flex-direction: column; }
+      .left-sidebar { width: 100%; position: static; }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="snow-overlay"></div>
+    <div class="header-left">
+      <div class="mascot-box" title="Selamat Natal & Tahun Baru - Indomaret!">
+        <svg viewBox="0 0 64 64" width="60" height="60" xmlns="http://www.w3.org/2000/svg">
+          <rect x="17" y="38" width="30" height="24" rx="6" fill="#00529B"/>
+          <rect x="17" y="45" width="30" height="4" fill="#FFCC00"/>
+          <rect x="17" y="49" width="30" height="4" fill="#E31E24"/>
+          <g class="wave-hand">
+            <rect x="44" y="39" width="12" height="6" rx="3" fill="#00529B"/>
+            <circle cx="56" cy="42" r="3.5" fill="#FCD5B5"/>
+          </g>
+          <circle cx="32" cy="28" r="11" fill="#FCD5B5"/>
+          <circle cx="28" cy="27" r="1.5" fill="#1E293B"/>
+          <circle cx="36" cy="27" r="1.5" fill="#1E293B"/>
+          <path d="M27.5 32 Q32 36 36.5 32" stroke="#8B1A1A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M20 22 Q32 6 44 22 Z" fill="#D91E2A"/>
+          <rect x="19" y="20" width="26" height="5" rx="2.5" fill="#FFFFFF"/>
+          <circle cx="44" cy="11" r="3.5" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-bar">
+          <span class="b-blue">INDO</span><span class="b-red">MA</span><span class="b-yellow">RET</span>
+        </div>
+        <h1>🎄 MONITORING ITEM SEASONAL 2026 • NATAL & TAHUN BARU ✨</h1>
+        <div class="sub">Single Page Application • NATARU &amp; SEASONAL GRS</div>
+      </div>
+    </div>
+    <div class="meta-badge">
+      <div><strong>Status Data:</strong> <span id="connStatus">Menghubungkan...</span></div>
+      <div id="lastUpdate">Memuat waktu...</div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- SIDEBAR MENU & FILTER DI SEBELAH KIRI -->
+    <aside class="left-sidebar">
+      <div class="sidebar-title"><span>Menu Halaman (SPA)</span><span>🎄</span></div>
+      <button class="tab-btn active" onclick="navigateSPA('flag', this)">1. Resume Flag Seasonal</button>
+      <button class="tab-btn" onclick="navigateSPA('amgr', this)">2. Resume AMGR & ASPV</button>
+      <button class="tab-btn" onclick="navigateSPA('pola', this)">3. Resume Item by Pola</button>
+      <button class="tab-btn" onclick="navigateSPA('cstore', this)">4. Total All C-Store</button>
+      <button class="tab-btn" onclick="navigateSPA('finditem', this)">5. Find Item Detail</button>
+      <button class="tab-btn" onclick="navigateSPA('tkbsc', this)">6. Detil Toko Item Basic</button>
+
+      <hr class="sidebar-divider">
+      <div class="sidebar-title"><span>Filter Data</span><span>🔍</span></div>
+
+      <div class="filter-group">
+        <label for="globalSearch">Cari Item / PLU / C-Store / AM</label>
+        <input type="text" id="globalSearch" placeholder="Ketik kata kunci..." oninput="applyFilter()">
+      </div>
+      <div class="filter-group">
+        <label for="groupFilter">Kategori (FLAG_SSNL)</label>
+        <select id="groupFilter" onchange="applyFilter()">
+          <option value="ALL">Semua Kategori</option>
+          <option value="BASIC">BASIC</option>
+          <option value="TERKAIT">TERKAIT</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="polaFilter">Filter Pola</label>
+        <select id="polaFilter" onchange="applyFilter()">
+          <option value="ALL">Semua Pola</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="amgrFilter">Area Mgr (AMGR)</label>
+        <select id="amgrFilter" onchange="onAmgrChange()">
+          <option value="ALL">Semua AMGR</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="aspvFilter">Area Spv (ASPV)</label>
+        <select id="aspvFilter" onchange="applyFilter()">
+          <option value="ALL">Semua ASPV</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="cstoreFilter">By C_Store</label>
+        <select id="cstoreFilter" onchange="applyFilter()">
+          <option value="ALL">Semua C-Store</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="statusFilter">Status Pemenuhan</label>
+        <select id="statusFilter" onchange="applyFilter()">
+          <option value="ALL">Semua Status</option>
+          <option value="SUDAH">Sudah (&gt;0)</option>
+          <option value="BELUM">Belum (=0)</option>
+        </select>
+      </div>
+
+      <button class="btn-action btn-reset" onclick="resetFilters()">✕ Reset Filter</button>
+      <button class="btn-action btn-refresh" onclick="loadData()">↻ Refresh Data</button>
+    </aside>
+
+    <!-- KONTEN UTAMA (KANAN) -->
+    <main class="main-content">
+      <div id="kpiArea" class="kpi-grid"></div>
+
+      <!-- 3 GRAFIK SINKRON FILTER -->
+      <div id="chartsArea" class="charts-grid hidden">
+        <div class="chart-card">
+          <div class="chart-title" id="chartBarTitle">📊 Target vs BPB vs Sales (in Jt)</div>
+          <div class="chart-box"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title" id="chartPctTitle">🎯 % Pencapaian Sales</div>
+          <div class="chart-box"><canvas id="pctChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title" id="chartPieTitle">🥧 Proporsi Sales (%)</div>
+          <div class="chart-box"><canvas id="pieChart"></canvas></div>
+        </div>
+      </div>
+
+      <div id="loading" class="loading">⏳ Sedang mengambil data dari NATARU & SEASONAL GRS...</div>
+
+      <!-- SPA PAGE 1 -->
+      <section id="page-flag" class="spa-page card hidden">
+        <div class="card-title">
+          <span>1. RESUME MONITORING ITEM SEASONAL (PLUSEA- & BPB DC)</span>
+          <span class="sort-hint">Klik judul kolom untuk sort Tertinggi / Terendah / A-Z / Z-A</span>
+        </div>
+        <div class="table-wrap" id="flagTableWrap"></div>
+      </section>
+
+      <!-- SPA PAGE 2 -->
+      <section id="page-amgr" class="spa-page hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>&gt;&gt; AREA MGR (RESUME PER AMGR)</span>
+            <span class="sort-hint">Klik judul kolom untuk sort</span>
+          </div>
+          <div class="table-wrap" id="amgrTableWrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>&gt;&gt; AREA SPV (RESUME PER ASPV)</span>
+            <span class="sort-hint">Klik judul kolom untuk sort</span>
+          </div>
+          <div class="table-wrap" id="aspvTableWrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>&gt;&gt; BY C_STORE (RESUME PER C-STORE)</span>
+            <span class="sort-hint">Klik judul kolom untuk sort</span>
+          </div>
+          <div class="table-wrap" id="amgrCstoreTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- SPA PAGE 3 -->
+      <section id="page-pola" class="spa-page card hidden">
+        <div class="card-title">
+          <span>3. RESUME PER ITEM BY POLA</span>
+          <span class="sort-hint">Klik judul kolom untuk sort</span>
+        </div>
+        <div class="table-wrap" id="polaTableWrap"></div>
+      </section>
+
+      <!-- SPA PAGE 4 -->
+      <section id="page-cstore" class="spa-page card hidden">
+        <div class="card-title">
+          <span>4. TOTAL HASIL ALL C-STORE (SHEET TKSEA-)</span>
+          <span id="cstoreCount" class="sort-hint"></span>
+        </div>
+        <div class="table-wrap" id="cstoreTableWrap"></div>
+      </section>
+
+      <!-- SPA PAGE 5 -->
+      <section id="page-finditem" class="spa-page card hidden">
+        <div class="card-title">
+          <span>5. PENCARIAN DETAIL ITEM (PLUSEA-)</span>
+          <span id="itemCount" class="sort-hint"></span>
+        </div>
+        <div class="table-wrap" id="itemTableWrap"></div>
+      </section>
+
+      <!-- SPA PAGE 6: DETIL TOKO ITEM BASIC (TKBSC-) -->
+      <section id="page-tkbsc" class="spa-page card hidden">
+        <div class="card-title">
+          <span>6. DETIL TOKO ITEM BASIC</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input type="text" id="tkbscSearch" placeholder="Cari C-Store / PLU / Nama..."
+              style="padding:3px 7px; border-radius:5px; border:1px solid #cbd5e1; font-size:11px; color:#1e293b; width:190px;"
+              onkeydown="if(event.key==='Enter') loadTkbscServer()">
+            <button onclick="loadTkbscServer()"
+              style="background:#FFCC00; color:#000; border:none; border-radius:5px; padding:4px 9px; font-size:10px; font-weight:800; cursor:pointer;">
+              Cari di 74rb Baris
+            </button>
+            <span id="tkbscCount" class="sort-hint"></span>
+          </div>
+        </div>
+        <div class="table-wrap" id="tkbscTableWrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // URL Web App Google Apps Script Anda
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_xW79ssVGZVXTF7xbPHcGmYtZrP1VYAhp67o146HYZTRXyFzk3VcuA3dZixBJj8E/exec';
+
+    let DATA = null;
+    let ACTIVE_PAGE = 'flag';
+    let TKSEA_LOADED = false;
+    let TKBSC_LOADED = false;
+    let barChartObj = null;
+    let pctChartObj = null;
+    let pieChartObj = null;
+
+    const PIE_COLORS = ['#0B4F30','#D91E2A','#D4AF37','#00529B','#15803D','#B91C1C','#CA8A04','#1D4ED8','#0F766E','#7C2D12'];
+
+    const SORT_STATE = {
+      flag: { col: 'tgtRp', dir: 'desc' },
+      pola: { col: 'tgtRp', dir: 'desc' },
+      amgr: { col: 'allSls', dir: 'desc' },
+      aspv: { col: 'allSls', dir: 'desc' },
+      cstore: { col: 'sls', dir: 'desc' },
+      item: { col: 'tgtRp', dir: 'desc' },
+      tkbsc: { col: 'tgtRp', dir: 'desc' }
+    };
+
+    const fNum = (n) => Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+    const fDec = (n, d = 2) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const fRb = (n) => fNum((n || 0) / 1000);
+    const fJt = (n) => fNum((n || 0) / 1000000);
+    const pct = (a, b) => b > 0 ? (a / b) * 100 : 0;
+    const dsiCalc = (stk, sls) => sls > 0 ? (stk / sls) * 30 : 0;
+    const pctClass = (v) => v >= 80 ? 'pct-high' : v >= 40 ? 'pct-mid' : 'pct-low';
+
+    function sortIcon(tbl, col) {
+      const st = SORT_STATE[tbl];
+      if (!st || st.col !== col) return '<span class="sort-icon">↕</span>';
+      return `<span class="sort-icon">${st.dir === 'asc' ? '▲' : '▼'}</span>`;
+    }
+
+    function toggleSort(tbl, col) {
+      const st = SORT_STATE[tbl];
+      if (st.col === col) st.dir = st.dir === 'asc' ? 'desc' : 'asc';
+      else {
+        st.col = col;
+        st.dir = ['label','nama','kode','cStore','cPlu','pola','flag'].includes(col) ? 'asc' : 'desc';
+      }
+      renderAll();
+    }
+
+    function sortRows(arr, tbl, getter) {
+      const st = SORT_STATE[tbl];
+      return [...arr].sort((a, b) => {
+        const va = getter(a, st.col);
+        const vb = getter(b, st.col);
+        if (typeof va === 'string' || typeof vb === 'string') {
+          return st.dir === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+        }
+        return st.dir === 'asc' ? (va - vb) : (vb - va);
+      });
+    }
+
+    /**
+     * Memuat data dari Google Apps Script:
+     * 1. Otomatis memakai google.script.run jika dibuka di dalam Apps Script Web App.
+     * 2. Memakai fetch(SCRIPT_URL) jika dibuka sebagai file HTML mandiri (lokal / GitHub Pages / Google Sites).
+     */
+    async function loadData() {
+      const loadingEl = document.getElementById('loading');
+      const statusEl = document.getElementById('connStatus');
+
+      loadingEl.className = 'loading';
+      loadingEl.classList.remove('hidden');
+      loadingEl.textContent = '⏳ Sedang mengambil data dari NATARU & SEASONAL GRS...';
+      statusEl.textContent = 'Menghubungkan...';
+      document.getElementById('chartsArea').classList.add('hidden');
+
+      try {
+        // Jalur 1: Di dalam lingkungan Google Apps Script
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(handleDataSuccess)
+            .withFailureHandler(err => handleDataError(err ? err.message : 'Gagal memanggil getFlagAndItemData()'))
+            .getFlagAndItemData();
+          return;
+        }
+
+        // Jalur 2: Standalone HTML / GitHub Pages / Embed -> hanya load PLUSEA- & BPB_DC dulu
+        const response = await fetch(`${SCRIPT_URL}?action=flag`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP Error ${response.status} (${response.statusText})`);
+        }
+
+        const text = await response.text();
+        let res;
+        try {
+          res = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('Respon dari Apps Script bukan format JSON. Pastikan fungsi doGet() mengembalikan ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON).');
+        }
+
+        handleDataSuccess(res);
+      } catch (err) {
+        handleDataError(err.message || String(err));
+      }
+    }
+
+    function handleDataSuccess(res) {
+      const loadingEl = document.getElementById('loading');
+      const statusEl = document.getElementById('connStatus');
+
+      if (!res || res.status !== 'ok') {
+        handleDataError((res && res.message) ? res.message : 'Format respon tidak valid (status !== "ok").');
+        return;
+      }
+
+      loadingEl.classList.add('hidden');
+      statusEl.textContent = 'Live Google Sheets';
+      DATA = res;
+      DATA.flagRows = DATA.flagRows || [];
+      DATA.polaRows = DATA.polaRows || [];
+      DATA.amgrRows = DATA.amgrRows || [];
+      DATA.aspvRows = DATA.aspvRows || [];
+      DATA.cstores = DATA.cstores || [];
+      DATA.items = DATA.items || [];
+      DATA.tkbscItems = DATA.tkbscItems || [];
+
+      document.getElementById('lastUpdate').textContent = 'Update: ' + (res.updatedAt || '-');
+      populateFilterOptions();
+      document.getElementById('chartsArea').classList.remove('hidden');
+      renderAll();
+      navigateSPA(ACTIVE_PAGE, document.querySelector('.tab-btn.active'));
+    }
+
+    function handleDataError(msg) {
+      const loadingEl = document.getElementById('loading');
+      const statusEl = document.getElementById('connStatus');
+      statusEl.textContent = 'Gagal Koneksi';
+      loadingEl.className = 'loading error';
+      loadingEl.classList.remove('hidden');
+      loadingEl.innerHTML =
+        `❌ <strong>Gagal memuat data:</strong> ${msg}<br>` +
+        `<small>Pastikan di <code>Code.gs</code> sudah terdapat fungsi <code>doGet()</code> yang mengembalikan JSON ` +
+        `dan pengaturan Deploy Web App disetel ke <strong>Execute as: Me</strong> &amp; <strong>Who has access: Anyone</strong>.</small>`;
+    }
+
+    function populateFilterOptions() {
+      const polaSet = [...new Set(DATA.flagRows.map(r => r.label))].sort();
+      document.getElementById('polaFilter').innerHTML = '<option value="ALL">Semua Pola</option>' +
+        polaSet.map(p => `<option value="${p}">${p}</option>`).join('');
+
+      const amgrSet = [...new Set(DATA.cstores.map(c => c.amgr))].filter(Boolean).sort();
+      document.getElementById('amgrFilter').innerHTML = '<option value="ALL">Semua AMGR</option>' +
+        amgrSet.map(a => `<option value="${a}">${a}</option>`).join('');
+
+      const cstoreSet = [...new Set(DATA.cstores.map(c => c.cStore))].filter(Boolean).sort();
+      document.getElementById('cstoreFilter').innerHTML = '<option value="ALL">Semua C-Store</option>' +
+        cstoreSet.map(cs => `<option value="${cs}">${cs}</option>`).join('');
+
+      populateAspvOptions('ALL');
+    }
+
+    function populateAspvOptions(selectedAmgr) {
+      const aspvSet = [...new Set(
+        DATA.cstores.filter(c => selectedAmgr === 'ALL' || c.amgr === selectedAmgr).map(c => c.aspv)
+      )].filter(Boolean).sort();
+      document.getElementById('aspvFilter').innerHTML = '<option value="ALL">Semua ASPV</option>' +
+        aspvSet.map(a => `<option value="${a}">${a}</option>`).join('');
+    }
+
+    function onAmgrChange() {
+      populateAspvOptions(document.getElementById('amgrFilter').value);
+      applyFilter();
+    }
+
+    function resetFilters() {
+      document.getElementById('globalSearch').value = '';
+      document.getElementById('groupFilter').value = 'ALL';
+      document.getElementById('polaFilter').value = 'ALL';
+      document.getElementById('amgrFilter').value = 'ALL';
+      populateAspvOptions('ALL');
+      document.getElementById('aspvFilter').value = 'ALL';
+      document.getElementById('cstoreFilter').value = 'ALL';
+      document.getElementById('statusFilter').value = 'ALL';
+      applyFilter();
+    }
+
+    function navigateSPA(page, btn) {
+      ACTIVE_PAGE = page;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      ['flag', 'amgr', 'pola', 'cstore', 'finditem', 'tkbsc'].forEach(p => {
+        document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
+      });
+      if ((page === 'amgr' || page === 'cstore') && !TKSEA_LOADED) {
+        loadTkseaServer();
+      }
+      if (page === 'tkbsc' && !TKBSC_LOADED) {
+        loadTkbscServer();
+      }
+      if (DATA) renderAll();
+    }
+
+    /**
+     * ON-DEMAND: Memuat data sheet TKSEA- hanya saat Tab 2 (AMGR/ASPV) atau Tab 4 (C-Store) dibuka.
+     */
+    async function loadTkseaServer() {
+      const amgrWrap = document.getElementById('amgrTableWrap');
+      const cstoreWrap = document.getElementById('cstoreTableWrap');
+      if (amgrWrap) amgrWrap.innerHTML = '<div class="loading" style="border:none;margin:0;">⏳ Memuat data AMGR, ASPV &amp; C-Store...</div>';
+      if (cstoreWrap) cstoreWrap.innerHTML = '<div class="loading" style="border:none;margin:0;">⏳ Memuat data C-Store...</div>';
+
+      try {
+        let res;
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          res = await new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getTkseaData();
+          });
+        } else {
+          const response = await fetch(`${SCRIPT_URL}?action=tksea`, { method: 'GET', redirect: 'follow' });
+          if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
+          res = await response.json();
+        }
+        if (!res || res.status !== 'ok') throw new Error((res && res.message) || 'Gagal memuat TKSEA-');
+
+        if (!DATA) DATA = { flagRows: [], polaRows: [], amgrRows: [], aspvRows: [], cstores: [], items: [], tkbscItems: [] };
+        DATA.amgrRows = res.amgrRows || [];
+        DATA.aspvRows = res.aspvRows || [];
+        DATA.cstores = res.cstores || [];
+        TKSEA_LOADED = true;
+        populateFilterOptions();
+        renderAll();
+      } catch (err) {
+        const msg = `<div class="loading error" style="border:none;margin:0;">❌ Gagal memuat TKSEA-: ${err.message || err}</div>`;
+        if (amgrWrap) amgrWrap.innerHTML = msg;
+        if (cstoreWrap) cstoreWrap.innerHTML = msg;
+      }
+    }
+
+    /**
+     * Memuat data sheet TKBSC- (74.405 baris) secara terpisah (lazy-load)
+     * langsung dari server dengan batas maksimal 300 baris agar tetap ringan.
+     */
+    async function loadTkbscServer() {
+      const wrap = document.getElementById('tkbscTableWrap');
+      const countEl = document.getElementById('tkbscCount');
+      const q = (document.getElementById('tkbscSearch')?.value || '').trim();
+
+      wrap.innerHTML = `<div class="loading" style="border:none; margin:0;">⏳ Memuat data TKBSC-${q ? ` (mencari "${q}")` : ' (300 baris pertama)'}...</div>`;
+      countEl.textContent = 'Memuat...';
+
+      try {
+        let res;
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          res = await new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler(resolve)
+              .withFailureHandler(reject)
+              .getTkbscData(q, 300);
+          });
+        } else {
+          const url = `${SCRIPT_URL}?action=tkbsc&limit=300&q=${encodeURIComponent(q)}`;
+          const response = await fetch(url, { method: 'GET', redirect: 'follow' });
+          if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
+          res = await response.json();
+        }
+
+        if (!res || res.status !== 'ok') {
+          throw new Error((res && res.message) ? res.message : 'Gagal memuat data TKBSC-');
+        }
+
+        if (!DATA) DATA = { flagRows: [], polaRows: [], amgrRows: [], aspvRows: [], cstores: [], items: [], tkbscItems: [] };
+        DATA.tkbscItems = res.tkbscItems || [];
+        DATA.tkbscTotalRows = res.totalRows || DATA.tkbscItems.length;
+        TKBSC_LOADED = true;
+        renderAll();
+      } catch (err) {
+        wrap.innerHTML = `<div class="loading error" style="border:none; margin:0;">❌ Gagal memuat TKBSC-: ${err.message || err}</div>`;
+        countEl.textContent = 'Gagal';
+      }
+    }
+
+    function applyFilter() { if (DATA) renderAll(); }
+
+    function buildSeasonalTable(rows, colLabel, tblKey) {
+      const q = document.getElementById('globalSearch').value.toLowerCase();
+      const grpF = document.getElementById('groupFilter').value;
+      const polaF = document.getElementById('polaFilter').value;
+      const filtered = rows.filter(r =>
+        (grpF === 'ALL' || r.group === grpF) &&
+        (polaF === 'ALL' || r.label.includes(polaF)) &&
+        r.label.toLowerCase().includes(q)
+      );
+
+      const getter = (r, c) => {
+        if (c === 'pItem') return pct(r.sudah, r.item);
+        if (c === 'pSls') return pct(r.slsRp, r.tgtRp);
+        if (c === 'pBpb') return pct(r.bpbRp, r.tgtRp);
+        if (c === 'pNpb') return pct(r.npbRp, r.tgtRp);
+        if (c === 'pKosong') return pct(r.tokoKosong, r.toko);
+        if (c === 'dsi') return dsiCalc(r.stkTokoRp, r.slsRp);
+        return r[c] ?? 0;
+      };
+
+      const thS = (label, col, cls='') =>
+        `<th class="sortable ${cls}" onclick="toggleSort('${tblKey}','${col}')">${label}${sortIcon(tblKey, col)}</th>`;
+
+      let html = `<table><thead>
+        <tr>
+          <th rowspan="2">NO</th>
+          <th rowspan="2" class="left sortable" onclick="toggleSort('${tblKey}','label')">${colLabel}${sortIcon(tblKey,'label')}</th>
+          <th rowspan="2" class="sortable" onclick="toggleSort('${tblKey}','item')">£ ITEM${sortIcon(tblKey,'item')}</th>
+          <th colspan="3">£ PEMENUHAN ITEM</th>
+          <th colspan="2">TARGET</th>
+          <th colspan="2">BPB DC</th>
+          <th colspan="2">NPB TOKO</th>
+          <th colspan="3">SALES</th>
+          <th colspan="2">STOK TOKO</th>
+          <th colspan="2">STOK DC</th>
+          <th rowspan="2" class="sortable" onclick="toggleSort('${tblKey}','tokoKosong')">JML TOKO<br>STOK=0${sortIcon(tblKey,'tokoKosong')}</th>
+          <th rowspan="2" class="sortable" onclick="toggleSort('${tblKey}','pKosong')">% TOKO<br>STOK=0${sortIcon(tblKey,'pKosong')}</th>
+          <th colspan="3">VS TARGET (RP)</th>
+          <th rowspan="2" class="sortable" onclick="toggleSort('${tblKey}','dsi')">DSI${sortIcon(tblKey,'dsi')}</th>
+        </tr>
+        <tr>
+          ${thS('SUDAH','sudah','sub-hdr')}${thS('BELUM','belum','sub-hdr')}${thS('%','pItem','sub-hdr')}
+          ${thS('QTY','tgtQty','sub-hdr')}${thS('RP','tgtRp','sub-hdr')}
+          ${thS('QTY','bpbQty','sub-hdr')}${thS('RP','bpbRp','sub-hdr')}
+          ${thS('QTY','npbQty','sub-hdr')}${thS('RP','npbRp','sub-hdr')}
+          ${thS('QTY','slsQty','sub-hdr')}${thS('RP','slsRp','sub-hdr')}${thS('%','pSls','sub-hdr')}
+          ${thS('QTY','stkTokoQty','sub-hdr')}${thS('RP','stkTokoRp','sub-hdr')}
+          ${thS('QTY','stkDcQty','sub-hdr')}${thS('RP','stkDcRp','sub-hdr')}
+          ${thS('BPB','pBpb','sub-hdr')}${thS('NPB','pNpb','sub-hdr')}${thS('SLS','pSls','sub-hdr')}
+        </tr>
+      </thead><tbody>`;
+
+      const groups = ['BASIC', 'TERKAIT'];
+      const grand = { item:0, sudah:0, belum:0, tgtQty:0, tgtRp:0, bpbQty:0, bpbRp:0, npbQty:0, npbRp:0, slsQty:0, slsRp:0, stkTokoQty:0, stkTokoRp:0, stkDcQty:0, stkDcRp:0, toko:0, tokoKosong:0 };
+
+      groups.forEach(g => {
+        const gRows = sortRows(filtered.filter(r => r.group === g), tblKey, getter);
+        if (!gRows.length) return;
+        html += `<tr class="row-group"><td colspan="25">${g}</td></tr>`;
+        const sub = { item:0, sudah:0, belum:0, tgtQty:0, tgtRp:0, bpbQty:0, bpbRp:0, npbQty:0, npbRp:0, slsQty:0, slsRp:0, stkTokoQty:0, stkTokoRp:0, stkDcQty:0, stkDcRp:0, toko:0, tokoKosong:0 };
+        gRows.forEach((r, idx) => {
+          Object.keys(sub).forEach(k => sub[k] += (r[k] || 0));
+          Object.keys(grand).forEach(k => grand[k] += (r[k] || 0));
+          html += renderSeasonalRow(idx + 1, r.label, r, '');
+        });
+        html += renderSeasonalRow('', g, sub, 'row-subtotal');
+      });
+
+      html += renderSeasonalRow('', 'TOTAL', grand, 'row-total');
+      html += `</tbody></table>`;
+      return { html, grand, filtered };
+    }
+
+    function renderSeasonalRow(no, label, r, cls) {
+      const pItem = pct(r.sudah, r.item);
+      const pSls = pct(r.slsRp, r.tgtRp);
+      const pBpb = pct(r.bpbRp, r.tgtRp);
+      const pNpb = pct(r.npbRp, r.tgtRp);
+      const pKosong = pct(r.tokoKosong, r.toko);
+      const dsi = dsiCalc(r.stkTokoRp, r.slsRp);
+      return `<tr class="${cls}">
+        <td class="center">${no}</td><td class="left">${label}</td>
+        <td class="center">${fNum(r.item)}</td><td class="center">${fNum(r.sudah)}</td><td class="center">${fNum(r.belum)}</td>
+        <td class="${pctClass(pItem)}">${fDec(pItem)}</td>
+        <td>${fRb(r.tgtQty)}</td><td>${fJt(r.tgtRp)}</td>
+        <td>${fRb(r.bpbQty)}</td><td>${fJt(r.bpbRp)}</td>
+        <td>${fRb(r.npbQty)}</td><td>${fJt(r.npbRp)}</td>
+        <td>${fRb(r.slsQty)}</td><td>${fJt(r.slsRp)}</td><td class="${pctClass(pSls)}">${fDec(pSls)}</td>
+        <td>${fRb(r.stkTokoQty)}</td><td>${fJt(r.stkTokoRp)}</td>
+        <td>${fRb(r.stkDcQty)}</td><td>${fJt(r.stkDcRp)}</td>
+        <td>${fNum(r.tokoKosong)}</td><td>${fDec(pKosong)}</td>
+        <td>${fDec(pBpb)}</td><td>${fDec(pNpb)}</td><td>${fDec(pSls)}</td>
+        <td>${fNum(dsi)}</td>
+      </tr>`;
+    }
+
+    function buildPersonTable(rows, kodeLabel, tblKey) {
+      const q = document.getElementById('globalSearch').value.toLowerCase();
+      const amgrF = document.getElementById('amgrFilter').value;
+      const aspvF = document.getElementById('aspvFilter').value;
+      const filtered = rows.filter(r => {
+        const full = `${r.kode}-${r.nama}`;
+        if (tblKey === 'amgr' && amgrF !== 'ALL' && !amgrF.startsWith(r.kode)) return false;
+        if (tblKey === 'aspv' && aspvF !== 'ALL' && !aspvF.startsWith(r.kode)) return false;
+        return full.toLowerCase().includes(q);
+      });
+
+      const getter = (r, c) => {
+        if (c === 'allSls') return r.all.sls;
+        if (c === 'allTgt') return r.all.tgt;
+        if (c === 'allNpb') return r.all.npb;
+        if (c === 'allStk') return r.all.stk;
+        if (c === 'pSls') return pct(r.all.sls, r.all.tgt);
+        if (c === 'pNpb') return pct(r.all.npb, r.all.tgt);
+        if (c === 'dsi') return dsiCalc(r.all.stk, r.all.sls);
+        return r[c] ?? 0;
+      };
+      const sorted = sortRows(filtered, tblKey, getter);
+
+      const thS = (lbl, col, cls='') => `<th class="sortable ${cls}" onclick="toggleSort('${tblKey}','${col}')">${lbl}${sortIcon(tblKey,col)}</th>`;
+      let html = `<table><thead>
+        <tr>
+          <th rowspan="2">NO</th>
+          <th rowspan="2" class="sortable" onclick="toggleSort('${tblKey}','kode')">${kodeLabel}${sortIcon(tblKey,'kode')}</th>
+          <th rowspan="2" class="left sortable" onclick="toggleSort('${tblKey}','nama')">NAMA${sortIcon(tblKey,'nama')}</th>
+          <th rowspan="2" class="sortable" onclick="toggleSort('${tblKey}','toko')">TOKO${sortIcon(tblKey,'toko')}</th>
+          <th colspan="6">BASIC</th><th colspan="6">TERKAIT</th><th colspan="7">ALL</th>
+        </tr>
+        <tr>
+          <th class="sub-hdr">TARGET</th><th class="sub-hdr">NPB</th><th class="sub-hdr">%NPB</th><th class="sub-hdr">SALES</th><th class="sub-hdr">%SLS</th><th class="sub-hdr">STOCK</th>
+          <th class="sub-hdr">TARGET</th><th class="sub-hdr">NPB</th><th class="sub-hdr">%NPB</th><th class="sub-hdr">SALES</th><th class="sub-hdr">%SLS</th><th class="sub-hdr">STOCK</th>
+          ${thS('TARGET','allTgt','sub-hdr')}${thS('NPB','allNpb','sub-hdr')}${thS('%NPB','pNpb','sub-hdr')}
+          ${thS('SALES','allSls','sub-hdr')}${thS('%SLS','pSls','sub-hdr')}${thS('STOCK','allStk','sub-hdr')}${thS('DSI','dsi','sub-hdr')}
+        </tr>
+      </thead><tbody>`;
+      const tot = { toko:0, b:{t:0,n:0,s:0,k:0}, tr:{t:0,n:0,s:0,k:0}, a:{t:0,n:0,s:0,k:0} };
+      sorted.forEach((r, i) => {
+        tot.toko += r.toko;
+        tot.b.t += r.basic.tgt; tot.b.n += r.basic.npb; tot.b.s += r.basic.sls; tot.b.k += r.basic.stk;
+        tot.tr.t += r.terkait.tgt; tot.tr.n += r.terkait.npb; tot.tr.s += r.terkait.sls; tot.tr.k += r.terkait.stk;
+        tot.a.t += r.all.tgt; tot.a.n += r.all.npb; tot.a.s += r.all.sls; tot.a.k += r.all.stk;
+        html += `<tr>
+          <td class="center">${i+1}</td><td class="center">${r.kode}</td><td class="left">${r.nama}</td><td class="center">${fNum(r.toko)}</td>
+          <td>${fNum(r.basic.tgt)}</td><td>${fNum(r.basic.npb)}</td><td>${fDec(pct(r.basic.npb,r.basic.tgt))}</td>
+          <td>${fNum(r.basic.sls)}</td><td>${fDec(pct(r.basic.sls,r.basic.tgt))}</td><td>${fNum(r.basic.stk)}</td>
+          <td>${fNum(r.terkait.tgt)}</td><td>${fNum(r.terkait.npb)}</td><td>${fDec(pct(r.terkait.npb,r.terkait.tgt))}</td>
+          <td>${fNum(r.terkait.sls)}</td><td>${fDec(pct(r.terkait.sls,r.terkait.tgt))}</td><td>${fNum(r.terkait.stk)}</td>
+          <td>${fNum(r.all.tgt)}</td><td>${fNum(r.all.npb)}</td><td>${fDec(pct(r.all.npb,r.all.tgt))}</td>
+          <td>${fNum(r.all.sls)}</td><td class="${pctClass(pct(r.all.sls,r.all.tgt))}">${fDec(pct(r.all.sls,r.all.tgt))}</td>
+          <td>${fNum(r.all.stk)}</td><td class="center">${fNum(dsiCalc(r.all.stk,r.all.sls))}</td>
+        </tr>`;
+      });
+      html += `<tr class="row-total">
+        <td colspan="3" class="center">TOTAL</td><td class="center">${fNum(tot.toko)}</td>
+        <td>${fNum(tot.b.t)}</td><td>${fNum(tot.b.n)}</td><td>${fDec(pct(tot.b.n,tot.b.t))}</td>
+        <td>${fNum(tot.b.s)}</td><td>${fDec(pct(tot.b.s,tot.b.t))}</td><td>${fNum(tot.b.k)}</td>
+        <td>${fNum(tot.tr.t)}</td><td>${fNum(tot.tr.n)}</td><td>${fDec(pct(tot.tr.n,tot.tr.t))}</td>
+        <td>${fNum(tot.tr.s)}</td><td>${fDec(pct(tot.tr.s,tot.tr.t))}</td><td>${fNum(tot.tr.k)}</td>
+        <td>${fNum(tot.a.t)}</td><td>${fNum(tot.a.n)}</td><td>${fDec(pct(tot.a.n,tot.a.t))}</td>
+        <td>${fNum(tot.a.s)}</td><td>${fDec(pct(tot.a.s,tot.a.t))}</td><td>${fNum(tot.a.k)}</td>
+        <td class="center">${fNum(dsiCalc(tot.a.k,tot.a.s))}</td>
+      </tr></tbody></table>`;
+      return { html, sorted };
+    }
+
+    function renderCharts(ctx) {
+      let labels = [], tgtArr = [], bpbArr = [], slsArr = [], pctArr = [];
+      if (ACTIVE_PAGE === 'amgr') {
+        const rows = ctx.amgrSorted.slice(0, 10);
+        labels = rows.map(r => r.nama);
+        tgtArr = rows.map(r => Math.round(r.all.tgt / 1e6));
+        bpbArr = rows.map(r => Math.round(r.all.npb / 1e6));
+        slsArr = rows.map(r => Math.round(r.all.sls / 1e6));
+        pctArr = rows.map(r => Number(pct(r.all.sls, r.all.tgt).toFixed(2)));
+        document.getElementById('chartBarTitle').textContent = '📊 Top AMGR: Target vs NPB vs Sales (Jt)';
+        document.getElementById('chartPctTitle').textContent = '🎯 % Sales vs Target (AMGR)';
+        document.getElementById('chartPieTitle').textContent = '🥧 Kontribusi Sales per AMGR';
+      } else if (ACTIVE_PAGE === 'cstore') {
+        const rows = ctx.cFiltered.slice(0, 10);
+        labels = rows.map(c => c.cStore.split('-')[0]);
+        tgtArr = rows.map(c => Math.round(c.tgt / 1e6));
+        bpbArr = rows.map(c => Math.round(c.bpb / 1e6));
+        slsArr = rows.map(c => Math.round(c.sls / 1e6));
+        pctArr = rows.map(c => Number(pct(c.sls, c.tgt).toFixed(2)));
+        document.getElementById('chartBarTitle').textContent = '📊 Top C-Store: Target vs BPB vs Sales (Jt)';
+        document.getElementById('chartPctTitle').textContent = '🎯 % Sales vs Target (C-Store)';
+        document.getElementById('chartPieTitle').textContent = '🥧 Kontribusi Sales per C-Store';
+      } else if (ACTIVE_PAGE === 'pola') {
+        const rows = ctx.polaFiltered.slice(0, 10);
+        labels = rows.map(r => r.label);
+        tgtArr = rows.map(r => Math.round(r.tgtRp / 1e6));
+        bpbArr = rows.map(r => Math.round(r.bpbRp / 1e6));
+        slsArr = rows.map(r => Math.round(r.slsRp / 1e6));
+        pctArr = rows.map(r => Number(pct(r.slsRp, r.tgtRp).toFixed(2)));
+        document.getElementById('chartBarTitle').textContent = '📊 Target vs BPB vs Sales per Pola (Jt)';
+        document.getElementById('chartPctTitle').textContent = '🎯 % Pencapaian Sales per Pola';
+        document.getElementById('chartPieTitle').textContent = '🥧 Kontribusi Sales per Pola';
+      } else {
+        const rows = ctx.flagFiltered.slice(0, 10);
+        labels = rows.map(r => r.label);
+        tgtArr = rows.map(r => Math.round(r.tgtRp / 1e6));
+        bpbArr = rows.map(r => Math.round(r.bpbRp / 1e6));
+        slsArr = rows.map(r => Math.round(r.slsRp / 1e6));
+        pctArr = rows.map(r => Number(pct(r.slsRp, r.tgtRp).toFixed(2)));
+        document.getElementById('chartBarTitle').textContent = '📊 Target vs BPB vs Sales per Kategori (Jt)';
+        document.getElementById('chartPctTitle').textContent = '🎯 % Pencapaian Sales per Kategori';
+        document.getElementById('chartPieTitle').textContent = '🥧 Kontribusi Sales per Kategori';
+      }
+
+      if (barChartObj) barChartObj.destroy();
+      barChartObj = new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Target (Jt)', data: tgtArr, backgroundColor: '#0B4F30' },
+            { label: 'BPB/NPB (Jt)', data: bpbArr, backgroundColor: '#D4AF37' },
+            { label: 'Sales (Jt)', data: slsArr, backgroundColor: '#D91E2A' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } }, scales: { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
+      });
+
+      if (pctChartObj) pctChartObj.destroy();
+      pctChartObj = new Chart(document.getElementById('pctChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: '% Sales', data: pctArr, backgroundColor: '#00529B' }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
+      });
+
+      if (pieChartObj) pieChartObj.destroy();
+      pieChartObj = new Chart(document.getElementById('pieChart'), {
+        type: 'pie',
+        data: {
+          labels,
+          datasets: [{
+            data: slsArr,
+            backgroundColor: PIE_COLORS.slice(0, Math.max(labels.length, 1)),
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 9, font: { size: 9 } } },
+            tooltip: {
+              callbacks: {
+                label: (item) => {
+                  const total = item.dataset.data.reduce((a, b) => a + b, 0);
+                  const val = item.raw || 0;
+                  const p = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+                  return `${item.label}: Rp ${fNum(val)} Jt (${p}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderAll() {
+      const q = document.getElementById('globalSearch').value.toLowerCase();
+      const grpF = document.getElementById('groupFilter').value;
+      const polaF = document.getElementById('polaFilter').value;
+      const amgrF = document.getElementById('amgrFilter').value;
+      const aspvF = document.getElementById('aspvFilter').value;
+      const cstoreF = document.getElementById('cstoreFilter').value;
+      const statusF = document.getElementById('statusFilter').value;
+
+      const flagRes = buildSeasonalTable(DATA.flagRows, 'JENIS ITEM / POLA', 'flag');
+      const polaRes = buildSeasonalTable(DATA.polaRows, 'POLA ITEM', 'pola');
+      const amgrRes = buildPersonTable(DATA.amgrRows, 'NIK', 'amgr');
+      const aspvRes = buildPersonTable(DATA.aspvRows, 'NIK', 'aspv');
+
+      document.getElementById('flagTableWrap').innerHTML = flagRes.html;
+      document.getElementById('polaTableWrap').innerHTML = polaRes.html;
+      document.getElementById('amgrTableWrap').innerHTML = amgrRes.html;
+      document.getElementById('aspvTableWrap').innerHTML = aspvRes.html;
+
+      const g = ACTIVE_PAGE === 'pola' ? polaRes.grand : flagRes.grand;
+      document.getElementById('kpiArea').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Pemenuhan Item</div><div class="kpi-val">${fDec(pct(g.sudah,g.item))}%</div><div class="kpi-sub">${fNum(g.sudah)} / ${fNum(g.item)} Item</div></div>
+        <div class="kpi-card gold"><div class="kpi-label">Target (in Jt)</div><div class="kpi-val">Rp ${fJt(g.tgtRp)}</div><div class="kpi-sub">Qty: ${fRb(g.tgtQty)} Rb</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">BPB DC (in Jt)</div><div class="kpi-val">Rp ${fJt(g.bpbRp)}</div><div class="kpi-sub">${fDec(pct(g.bpbRp,g.tgtRp))}% vs Target</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Sales (in Jt)</div><div class="kpi-val">Rp ${fJt(g.slsRp)}</div><div class="kpi-sub">${fDec(pct(g.slsRp,g.tgtRp))}% vs Target</div></div>
+        <div class="kpi-card"><div class="kpi-label">Stok Toko + DC</div><div class="kpi-val">Rp ${fJt(g.stkTokoRp+g.stkDcRp)}</div><div class="kpi-sub">DSI: ${fNum(dsiCalc(g.stkTokoRp,g.slsRp))} Hari</div></div>
+      `;
+
+      // C-Store Table
+      const cFiltered = sortRows(
+        DATA.cstores.filter(c =>
+          (cstoreF === 'ALL' || c.cStore === cstoreF) &&
+          (amgrF === 'ALL' || c.amgr === amgrF) &&
+          (aspvF === 'ALL' || c.aspv === aspvF) &&
+          (c.cStore.toLowerCase().includes(q) || c.amgr.toLowerCase().includes(q) || c.aspv.toLowerCase().includes(q))
+        ),
+        'cstore',
+        (c, col) => col === 'pSls' ? pct(c.sls, c.tgt) : (c[col] ?? 0)
+      );
+      document.getElementById('cstoreCount').textContent = `${fNum(cFiltered.length)} C-Store`;
+      const thC = (l, col, cls='') => `<th class="sortable ${cls}" onclick="toggleSort('cstore','${col}')">${l}${sortIcon('cstore',col)}</th>`;
+      let cHtml = `<table><thead><tr>
+        <th>NO</th>${thC('C-STORE','cStore','left')}${thC('AMGR','amgr','left')}${thC('ASPV','aspv','left')}
+        ${thC('JML ITEM','jmlItem')}${thC('TARGET (RP)','tgt')}${thC('BPB (RP)','bpb')}${thC('SALES (RP)','sls')}${thC('STOCK (RP)','stock')}${thC('% SLS','pSls')}
+      </tr></thead><tbody>`;
+      let ct = { item:0, tgt:0, bpb:0, sls:0, stk:0 };
+      cFiltered.forEach((c, i) => {
+        ct.item += c.jmlItem; ct.tgt += c.tgt; ct.bpb += c.bpb; ct.sls += c.sls; ct.stk += c.stock;
+        cHtml += `<tr>
+          <td class="center">${i+1}</td><td class="left">${c.cStore}</td><td class="left">${c.amgr}</td><td class="left">${c.aspv}</td>
+          <td class="center">${fNum(c.jmlItem)}</td><td>${fNum(c.tgt)}</td><td>${fNum(c.bpb)}</td><td>${fNum(c.sls)}</td><td>${fNum(c.stock)}</td>
+          <td class="${pctClass(pct(c.sls,c.tgt))}">${fDec(pct(c.sls,c.tgt))}</td>
+        </tr>`;
+      });
+      cHtml += `<tr class="row-total"><td colspan="4" class="center">TOTAL ALL C-STORE</td>
+        <td class="center">${fNum(ct.item)}</td><td>${fNum(ct.tgt)}</td><td>${fNum(ct.bpb)}</td><td>${fNum(ct.sls)}</td><td>${fNum(ct.stk)}</td>
+        <td>${fDec(pct(ct.sls,ct.tgt))}</td></tr></tbody></table>`;
+      document.getElementById('cstoreTableWrap').innerHTML = cHtml;
+      document.getElementById('amgrCstoreTableWrap').innerHTML = cHtml;
+
+      // Item Detail Table (5. Find Item Detail - PLUSEA-)
+      const iAll = sortRows(
+        DATA.items.filter(x =>
+          (grpF === 'ALL' || x.group === grpF) &&
+          (polaF === 'ALL' || x.pola === polaF) &&
+          (statusF === 'ALL' || (statusF === 'SUDAH' ? x.pemenuhan > 0 : x.pemenuhan <= 0)) &&
+          (x.plu.toLowerCase().includes(q) || x.cPlu.toLowerCase().includes(q) || x.pola.toLowerCase().includes(q))
+        ),
+        'item',
+        (x, col) => x[col] ?? 0
+      );
+      const iFiltered = iAll.slice(0, 300);
+      document.getElementById('itemCount').textContent = `${fNum(iAll.length)} item (tampil ${fNum(iFiltered.length)})`;
+      const thI = (l, col, cls='') => `<th class="sortable ${cls}" onclick="toggleSort('item','${col}')">${l}${sortIcon('item',col)}</th>`;
+      let iHtml = `<table><thead><tr>
+        ${thI('PLU','plu')}${thI('DESKRIPSI (C_PLU)','cPlu','left')}${thI('FLAG_SSNL','flag')}${thI('POLA','pola')}
+        ${thI('PEMENUHAN','pemenuhan')}${thI('TGT QTY','tgtQty')}${thI('TGT RP','tgtRp')}${thI('BPB QTY','bpbQty')}
+        ${thI('SLS QTY','slsQty')}${thI('SLS RP','slsRp')}${thI('STOK TOKO','stkTokoRp')}${thI('STOK DC','stkDcRp')}
+      </tr></thead><tbody>`;
+      iFiltered.forEach(x => {
+        iHtml += `<tr>
+          <td class="center">${x.plu}</td><td class="left">${x.cPlu}</td><td class="center">${x.flag}</td><td class="center">${x.pola}</td>
+          <td>${fNum(x.pemenuhan)}</td><td>${fNum(x.tgtQty)}</td><td>${fNum(x.tgtRp)}</td><td>${fNum(x.bpbQty)}</td>
+          <td>${fNum(x.slsQty)}</td><td>${fNum(x.slsRp)}</td><td>${fNum(x.stkTokoRp)}</td><td>${fNum(x.stkDcRp)}</td>
+        </tr>`;
+      });
+      iHtml += `</tbody></table>`;
+      document.getElementById('itemTableWrap').innerHTML = iHtml;
+
+      // Detil Toko Item Basic Table (6. Detil Toko Item Basic - TKBSC-)
+      if (!TKBSC_LOADED) {
+        document.getElementById('tkbscCount').textContent = 'Klik tab untuk memuat';
+      } else {
+        const tAll = sortRows(
+          DATA.tkbscItems.filter(t =>
+            (grpF === 'ALL' || t.group === grpF) &&
+            (polaF === 'ALL' || t.pola === polaF) &&
+            (cstoreF === 'ALL' || t.cStore === cstoreF) &&
+            (statusF === 'ALL' || (statusF === 'SUDAH' ? t.pemenuhan > 0 : t.pemenuhan <= 0)) &&
+            (
+              t.cStore.toLowerCase().includes(q) ||
+              t.plu.toLowerCase().includes(q) ||
+              t.cPlu.toLowerCase().includes(q) ||
+              t.pola.toLowerCase().includes(q)
+            )
+          ),
+          'tkbsc',
+          (t, col) => t[col] ?? 0
+        );
+        const tFiltered = tAll.slice(0, 300);
+        const totalInfo = DATA.tkbscTotalRows ? ` dari ${fNum(DATA.tkbscTotalRows)} total baris` : '';
+        document.getElementById('tkbscCount').textContent = `${fNum(tAll.length)} hasil (tampil ${fNum(tFiltered.length)})${totalInfo}`;
+        const thT = (l, col, cls='') => `<th class="sortable ${cls}" onclick="toggleSort('tkbsc','${col}')">${l}${sortIcon('tkbsc',col)}</th>`;
+        let tHtml = `<table><thead><tr>
+          ${thT('C_STORE','cStore','left')}${thT('PLU','plu')}${thT('DESKRIPSI (C_PLU)','cPlu','left')}${thT('FLAG_SSNL','flag')}${thT('POLA','pola')}
+          ${thT('PEMENUHAN','pemenuhan')}${thT('TGT QTY','tgtQty')}${thT('TGT RP','tgtRp')}${thT('BPB QTY','bpbQty')}
+          ${thT('SLS QTY','slsQty')}${thT('SLS RP','slsRp')}${thT('STOK TOKO','stkTokoRp')}${thT('STOK DC','stkDcRp')}
+        </tr></thead><tbody>`;
+        tFiltered.forEach(t => {
+          tHtml += `<tr>
+            <td class="left">${t.cStore}</td><td class="center">${t.plu}</td><td class="left">${t.cPlu}</td><td class="center">${t.flag}</td><td class="center">${t.pola}</td>
+            <td>${fNum(t.pemenuhan)}</td><td>${fNum(t.tgtQty)}</td><td>${fNum(t.tgtRp)}</td><td>${fNum(t.bpbQty)}</td>
+            <td>${fNum(t.slsQty)}</td><td>${fNum(t.slsRp)}</td><td>${fNum(t.stkTokoRp)}</td><td>${fNum(t.stkDcRp)}</td>
+          </tr>`;
+        });
+        tHtml += `</tbody></table>`;
+        document.getElementById('tkbscTableWrap').innerHTML = tHtml;
+      }
+
+      renderCharts({
+        flagFiltered: flagRes.filtered,
+        polaFiltered: polaRes.filtered,
+        amgrSorted: amgrRes.sorted,
+        cFiltered
+      });
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
