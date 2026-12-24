@@ -234,8 +234,80 @@
       color: #ffffff !important;
     }
     @media print {
-      body { background: #ffffff; padding: 0; }
+      @page {
+        size: A4 portrait;
+        margin: 6mm;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+        margin: 0;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .toolbar { display: none !important; }
+      .meta-update {
+        max-width: 100%;
+        font-size: 9px;
+        margin-bottom: 2px;
+      }
+      .grid-2 {
+        max-width: 100%;
+        margin: 0;
+      }
+      .card {
+        border-width: 1.5px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .card-header {
+        font-size: 11px;
+        padding: 3px 6px;
+      }
+      .card-subheader {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+      .section-pad {
+        padding: 3px 6px 4px;
+      }
+      table {
+        font-size: 9px;
+      }
+      .info-table td,
+      .rak-table td {
+        padding: 0.5px 3px;
+        line-height: 1.15;
+      }
+      .info-table input,
+      .info-table select,
+      .sub-grid-table input,
+      .rak-table input {
+        font-size: 9px;
+        padding: 0 2px;
+        line-height: 1.15;
+      }
+      .kode-input {
+        font-size: 10.5px !important;
+        padding: 1px 4px !important;
+        border-width: 1px !important;
+      }
+      .sub-grid-table {
+        margin: 2px 0;
+      }
+      .sub-grid-table th,
+      .sub-grid-table td {
+        padding: 0.5px 3px;
+        line-height: 1.15;
+      }
+      .sub-grid-table th {
+        font-size: 8.5px;
+      }
+      .rak-header {
+        font-size: 9.5px;
+        padding: 2px 4px;
+        margin-top: 2px;
+      }
     }
   </style>
 </head>
@@ -248,7 +320,7 @@
     </div>
   </div>
 
-  <div class="meta-update" id="metaUpdateLabel">TERAKHIR UP DATE :</div>
+  <div class="meta-update" id="metaUpdateLabel">TERAKHIR UP DATE : -</div>
   <div class="grid-2" id="cardsContainer"></div>
 
   <script>
