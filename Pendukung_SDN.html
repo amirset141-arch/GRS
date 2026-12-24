@@ -15,7 +15,7 @@
       font-size: 13px;
     }
     .toolbar {
-      max-width: 600px;
+      max-width: 440px;
       margin: 0 auto 14px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -50,7 +50,7 @@
     }
     button:hover { opacity: 0.92; }
     .meta-update {
-      max-width: 600px;
+      max-width: 440px;
       margin: 0 auto 6px;
       font-size: 11px;
       font-weight: 700;
@@ -58,7 +58,7 @@
       padding-left: 2px;
     }
     .grid-2 {
-      max-width: 600px;
+      max-width: 440px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr;
@@ -310,18 +310,21 @@
       }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 </head>
 <body>
 
   <div class="toolbar">
     <div class="toolbar-right">
-      <button type="button" class="sec" onclick="window.print()">Cetak / PDF</button>
+      <button type="button" class="sec" id="btnSimpanGambar" onclick="simpanSebagaiGambar()">Simpan Gambar (PNG)</button>
       <button type="button" onclick="downloadTemplateCsv()">Export Data ke CSV</button>
     </div>
   </div>
 
-  <div class="meta-update" id="metaUpdateLabel">TERAKHIR UP DATE : -</div>
-  <div class="grid-2" id="cardsContainer"></div>
+  <div id="captureArea">
+    <div class="meta-update" id="metaUpdateLabel">TERAKHIR UP DATE </div>
+    <div class="grid-2" id="cardsContainer"></div>
+  </div>
 
   <script>
     const PRODUK_KHUSUS = [
@@ -836,6 +839,54 @@
       const container = document.getElementById("cardsContainer");
       container.innerHTML = renderCard(BLANK_DATA, 0);
       document.getElementById("totalRak_0").value = "";
+    }
+
+    async function simpanSebagaiGambar() {
+      const btn = document.getElementById("btnSimpanGambar");
+      const area = document.getElementById("captureArea");
+      if (!area) return;
+
+      if (typeof html2canvas === "undefined") {
+        console.error("Pustaka html2canvas belum termuat.");
+        return;
+      }
+
+      const teksAsli = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+
+      try {
+        const kodeVal = (area.querySelector('[data-field="kode"]')?.value || "kosong")
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]+/g, "_");
+
+        const canvas = await html2canvas(area, {
+          backgroundColor: "#eef2f6",
+          scale: 2,
+          useCORS: true,
+          onclone: (clonedDoc) => {
+            const clonedArea = clonedDoc.getElementById("captureArea");
+            if (clonedArea) {
+              clonedArea.style.padding = "12px";
+              clonedArea.style.width = "464px";
+              clonedArea.style.margin = "0";
+            }
+          }
+        });
+
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = `rekap_toko_${kodeVal}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (err) {
+        console.error("Gagal menyimpan gambar:", err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = teksAsli;
+      }
     }
 
     function downloadTemplateCsv() {
