@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Data Pendukung Toko Renovasi SDN Up-Grade</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #eef2f6;
+      color: #111827;
+      margin: 0;
+      padding: 16px;
+      font-size: 13px;
+    }
+    .toolbar {
+      max-width: 600px;
+      margin: 0 auto 14px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .toolbar-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button {
+      padding: 7px 12px;
+      border-radius: 5px;
+      border: 1px solid #0f172a;
+      background: #0f3a60;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.sec {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+    button:hover { opacity: 0.92; }
+    .meta-update {
+      max-width: 600px;
+      margin: 0 auto 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e293b;
+      padding-left: 2px;
+    }
+    .grid-2 {
+      max-width: 600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      padding: 0;
+    }
+    .card-header {
+      background: #0d3b66;
+      color: #ffffff;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 6px 8px;
+      letter-spacing: 0.3px;
+    }
+    .card-subheader {
+      background: #f8fafc;
+      color: #b91c1c;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 5px 8px;
+      border-bottom: 1px solid #0f172a;
+    }
+    .section-pad {
+      padding: 6px 10px 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .info-table td {
+      padding: 2px 4px;
+      vertical-align: middle;
+    }
+    .info-table td.lbl {
+      width: 36%;
+      font-weight: 600;
+      color: #111827;
+      white-space: nowrap;
+    }
+    .info-table input, .info-table select {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 2px 4px;
+      color: #0f172a;
+    }
+    .info-table input:focus, .info-table select:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .kode-input {
+      background: #fef08a !important;
+      font-weight: 700 !important;
+      text-align: center;
+      font-size: 13px !important;
+      border: 2px solid #0f172a !important;
+      border-radius: 4px;
+      padding: 4px 6px !important;
+      text-transform: uppercase;
+    }
+    .kode-input::placeholder {
+      color: #475569;
+      font-weight: 600;
+      text-transform: none;
+    }
+    .status-merah {
+      color: #b91c1c !important;
+      font-weight: 700;
+    }
+    .sub-grid-table {
+      margin: 4px 0;
+    }
+    .sub-grid-table th, .sub-grid-table td {
+      border: 1px solid #334155;
+      padding: 2px 5px;
+    }
+    .sub-grid-table th {
+      background: #94a3b8;
+      color: #0f172a;
+      font-size: 11px;
+      text-align: center;
+    }
+    .sub-grid-table th.yellow {
+      background: #facc15;
+    }
+    .sub-grid-table td.no {
+      width: 28px;
+      text-align: center;
+    }
+    .sub-grid-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      width: 110px;
+    }
+    .sub-grid-table input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 1px 2px;
+      color: #0f172a;
+    }
+    .sub-grid-table input.num-inp {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .sub-grid-table input:focus {
+      outline: none;
+      background: #eff6ff;
+    }
+    .sec-banner-blue th {
+      background: #7da0c4;
+      color: #0f172a;
+      font-weight: 700;
+      text-align: center;
+    }
+    .sec-banner-yellow th {
+      background: #fef08a;
+      color: #0f172a;
+      font-weight: 700;
+      text-align: center;
+    }
+    .rak-header {
+      background: #c00000;
+      color: #ffffff;
+      text-align: center;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 6px;
+      margin-top: 4px;
+    }
+    .rak-table td {
+      padding: 2px 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .rak-table td.lbl {
+      width: 42%;
+      font-weight: 600;
+    }
+    .rak-table input {
+      width: 100%;
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 4px;
+      background: transparent;
+    }
+    .rak-table input:focus {
+      outline: none;
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+    .bg-total-rak {
+      background: #fef08a !important;
+      color: #0f172a !important;
+    }
+    .bg-after-rak {
+      background: #1e3a8a !important;
+      color: #ffffff !important;
+    }
+    .bg-after-rak input {
+      color: #ffffff !important;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="toolbar-right">
+      <button type="button" class="sec" onclick="window.print()">Cetak / PDF</button>
+      <button type="button" onclick="downloadTemplateCsv()">Export Data ke CSV</button>
+    </div>
+  </div>
+
+  <div class="meta-update" id="metaUpdateLabel">TERAKHIR UP DATE 18/12/2026</div>
+  <div class="grid-2" id="cardsContainer"></div>
+
+  <script>
+    const PRODUK_KHUSUS = [
+      "BAKPAO & SIOMAY",
+      "BUAH IMPOR",
+      "BUAH LOKAL",
+      "CRUNCHEE",
+      "FRIED CHICKEN",
+      "FROZEN BENTO",
+      "HOT SAUSAGE",
+      "KUE BASAH",
+      "MISTER DONUT",
+      "MR BREAD",
+      "POINT COFFEE",
+      "RTE",
+      "SAYBREAD",
+      "SAYUR",
+      "SUB MODUL ONIGIRI",
+      "TELUR",
+      "SAY BURGER",
+      "YUMMY COFFEE GOLD",
+      "YUMMY PIZZA"
+    ];
+
+    const SAMPLE_DATA = [
+      {
+        kode: "T6JS",
+        namaToko: "PERMATA SUCI",
+        alamat: "JL. PERMATA SUCI NO. 70 GRESIK",
+        wilayah: "GRESIK",
+        classToko: "SDS",
+        domain: "RESIDENTIAL",
+        subDomain: "RESIDENTIAL",
+        socioClass: "MENENGAH ATAS",
+        tipeWilayah: "PERKOTAAN",
+        modisBefore: "63+10",
+        modisAfter: "63 + 10",
+        selisihModis: "0",
+        atm: [
+          { bank: "BCA", aktif: "28-Jun-23", akhir: "1-Jul-23" },
+          { bank: "BTN", aktif: "1-May-21", akhir: "1-Jan-26" },
+          { bank: "", aktif: "", akhir: "" },
+          { bank: "", aktif: "", akhir: "" }
+        ],
+        statusSewaCola: "PERPANJANG",
+        mesinIkios: "-",
+        spdToko: "12,812,317",
+        std: "386",
+        apc: "33,210",
+        pnl: "9,356,456",
+        kontribusiLiqCoffee: "0.78 %",
+        rankKontribusi: "754",
+        spdCoffeeLiquid: "98,566",
+        rankCoffeeLiquid: "741",
+        spdBakery: "495,943",
+        rankBakery: "402",
+        spdYcgPc: "0",
+        rankYcgPc: "0",
+        produkKhusus: {
+          "BAKPAO & SIOMAY": "106",
+          "BUAH IMPOR": "3,602",
+          "BUAH LOKAL": "33,910",
+          "CRUNCHEE": "0",
+          "FRIED CHICKEN": "0",
+          "FROZEN BENTO": "0",
+          "HOT SAUSAGE": "161",
+          "KUE BASAH": "0",
+          "MISTER DONUT": "0",
+          "MR BREAD": "153",
+          "POINT COFFEE": "0",
+          "RTE": "0",
+          "SAYBREAD": "0",
+          "SAYUR": "0",
+          "SUB MODUL ONIGIRI": "0",
+          "TELUR": "80,421",
+          "SAY BURGER": "0",
+          "YUMMY COFFEE GOLD": "0",
+          "YUMMY PIZZA": "0"
+        },
+        cocaCola: "0",
+        cooler: "10",
+        rakSingle: "17",
+        rakDouble: "46",
+        rakAfterLabel: "63 + 10",
+        rakBeforeLabel: "58 + 9"
+      },
+      {
+        kode: "TT9R",
+        namaToko: "FRESH WAHID HASYIM 45",
+        alamat: "JL. WAKHID HASYIM NO. 45, SAMPANG",
+        wilayah: "SAMPANG",
+        classToko: "MFF",
+        domain: "TRAFFIC",
+        subDomain: "PERKANTORAN",
+        socioClass: "MENENGAH ATAS",
+        tipeWilayah: "PERKOTAAN",
+        modisBefore: "60+9",
+        modisAfter: "61 + 9",
+        selisihModis: "1",
+        atm: [
+          { bank: "BCA", aktif: "2-Jun-22", akhir: "1-Jul-24" },
+          { bank: "BSI", aktif: "14-Nov-24", akhir: "1-Jul-26" },
+          { bank: "", aktif: "", akhir: "" },
+          { bank: "", aktif: "", akhir: "" }
+        ],
+        statusSewaCola: "TIDAK ADA COCA COLA",
+        mesinIkios: "AKTIF",
+        spdToko: "48,453,141",
+        std: "1,012",
+        apc: "47,864",
+        pnl: "188,076,683",
+        kontribusiLiqCoffee: "1.04 %",
+        rankKontribusi: "566",
+        spdCoffeeLiquid: "490,820",
+        rankCoffeeLiquid: "31",
+        spdBakery: "2,098,557",
+        rankBakery: "16",
+        spdYcgPc: "8,955,854",
+        rankYcgPc: "1",
+        produkKhusus: {
+          "BAKPAO & SIOMAY": "326",
+          "BUAH IMPOR": "119,538",
+          "BUAH LOKAL": "482,810",
+          "CRUNCHEE": "0",
+          "FRIED CHICKEN": "176",
+          "FROZEN BENTO": "65",
+          "HOT SAUSAGE": "1,101",
+          "KUE BASAH": "17",
+          "MISTER DONUT": "0",
+          "MR BREAD": "366",
+          "POINT COFFEE": "6,914",
+          "RTE": "0",
+          "SAYBREAD": "1,208",
+          "SAYUR": "479",
+          "SUB MODUL ONIGIRI": "0",
+          "TELUR": "27,322",
+          "SAY BURGER": "0",
+          "YUMMY COFFEE GOLD": "0",
+          "YUMMY PIZZA": "0"
+        },
+        cocaCola: "0",
+        cooler: "9",
+        rakSingle: "17",
+        rakDouble: "44",
+        rakAfterLabel: "61 + 9",
+        rakBeforeLabel: "121 + 10"
+      }
+    ];
+
+    function hitungTotalRak(cardIdx) {
+      const sEl = document.getElementById(`rakSingle_${cardIdx}`);
+      const dEl = document.getElementById(`rakDouble_${cardIdx}`);
+      const totEl = document.getElementById(`totalRak_${cardIdx}`);
+      const coolerEl = document.getElementById(`cooler_${cardIdx}`);
+      const afterEl = document.getElementById(`rakAfter_${cardIdx}`);
+      if (!sEl || !dEl || !totEl) return;
+
+      const s = parseInt(sEl.value.replace(/[^0-9-]/g, ""), 10) || 0;
+      const d = parseInt(dEl.value.replace(/[^0-9-]/g, ""), 10) || 0;
+      const total = s + d;
+      totEl.value = total;
+
+      if (coolerEl && afterEl) {
+        const cooler = parseInt(coolerEl.value.replace(/[^0-9-]/g, ""), 10) || 0;
+        afterEl.value = `${total} + ${cooler}`;
+      }
+    }
+
+    function kosongkanKartu(card, cardIdx) {
+      card.querySelectorAll("input").forEach(inp => {
+        if (inp.dataset.field !== "kode") {
+          inp.value = "";
+        }
+      });
+    }
+
+    function onKodeInput(inputEl, cardIdx) {
+      const card = document.querySelector(`.card[data-card="${cardIdx}"]`);
+      if (!card) return;
+      const val = (inputEl.value || "").trim().toUpperCase();
+
+      if (!val) {
+        kosongkanKartu(card, cardIdx);
+        return;
+      }
+
+      // Cek apakah kode toko ada di daftar data (Auto-fill)
+      const found = dataToko.find(item => item.kode.toUpperCase() === val);
+      if (found) {
+        isiKartuDenganData(card, found, cardIdx);
+      }
+    }
+
+    let dataToko = [...SAMPLE_DATA];
+
+    const BLANK_DATA = {
+      tglUpdate: "",
+      kode: "",
+      namaToko: "",
+      alamat: "",
+      wilayah: "",
+      classToko: "",
+      domain: "",
+      subDomain: "",
+      socioClass: "",
+      tipeWilayah: "",
+      modisBefore: "",
+      modisAfter: "",
+      selisihModis: "",
+      atm: [
+        { bank: "", aktif: "", akhir: "" },
+        { bank: "", aktif: "", akhir: "" },
+        { bank: "", aktif: "", akhir: "" },
+        { bank: "", aktif: "", akhir: "" }
+      ],
+      statusSewaCola: "",
+      mesinIkios: "",
+      spdToko: "",
+      std: "",
+      apc: "",
+      pnl: "",
+      kontribusiLiqCoffee: "",
+      rankKontribusi: "",
+      spdCoffeeLiquid: "",
+      rankCoffeeLiquid: "",
+      spdBakery: "",
+      rankBakery: "",
+      spdYcgPc: "",
+      rankYcgPc: "",
+      produkKhusus: {},
+      cocaCola: "",
+      cooler: "",
+      rakSingle: "",
+      rakDouble: "",
+      rakAfterLabel: "",
+      rakBeforeLabel: ""
+    };
+
+    function parseCsvSederhana(teks) {
+      const baris = teks.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(b => b.trim() !== "");
+      return baris.map(line => {
+        const sel = [];
+        let val = "", inQuote = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i], next = line[i + 1];
+          if (ch === '"') {
+            if (inQuote && next === '"') { val += '"'; i++; }
+            else inQuote = !inQuote;
+          } else if (ch === "," && !inQuote) {
+            sel.push(val.trim()); val = "";
+          } else {
+            val += ch;
+          }
+        }
+        sel.push(val.trim());
+        return sel;
+      });
+    }
+
+    async function muatDariSpreadsheet() {
+      const url = "https://docs.google.com/spreadsheets/d/18nfo1uQ83vWmw56oI59cuxcrGGiA4668qjuqjIq6OcY/gviz/tq?tqx=out:csv&sheet=RAW_DATA";
+
+      try {
+        const res = await fetch(url + "&t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const csvText = await res.text();
+        const rows = parseCsvSederhana(csvText);
+        if (rows.length < 2) return;
+
+        const headers = rows[0].map(h => h.trim().toUpperCase());
+        const idxOf = (name) => headers.indexOf(name);
+        const get = (r, name) => {
+          const i = idxOf(name);
+          return i >= 0 ? (r[i] ?? "").trim() : "";
+        };
+
+        dataToko = rows.slice(1).map(r => {
+          const produkKhusus = {};
+          PRODUK_KHUSUS.forEach(p => {
+            const key = p.replace(/[^A-Z0-9]+/g, "_");
+            produkKhusus[p] = get(r, key) || "0";
+          });
+          return {
+            tglUpdate: get(r, "TGL_UPDATE"),
+            kode: get(r, "KODE").toUpperCase(),
+            namaToko: get(r, "NAMA_TOKO"),
+            alamat: get(r, "ALAMAT"),
+            wilayah: get(r, "WILAYAH"),
+            classToko: get(r, "CLASS_TOKO"),
+            domain: get(r, "DOMAIN"),
+            subDomain: get(r, "SUB_DOMAIN"),
+            socioClass: get(r, "SOCIO_CLASS"),
+            tipeWilayah: get(r, "TIPE_WILAYAH"),
+            modisBefore: get(r, "JUMLAH_MODIS_BEFORE"),
+            modisAfter: get(r, "JUMLAH_MODIS_AFTER"),
+            selisihModis: get(r, "SELISIH_MODIS"),
+            atm: [
+              { bank: get(r, "ATM_1_BANK"), aktif: get(r, "ATM_1_TGL_AKTIF"), akhir: get(r, "ATM_1_PERIODE_AKHIR") },
+              { bank: get(r, "ATM_2_BANK"), aktif: get(r, "ATM_2_TGL_AKTIF"), akhir: get(r, "ATM_2_PERIODE_AKHIR") },
+              { bank: get(r, "ATM_3_BANK"), aktif: get(r, "ATM_3_TGL_AKTIF"), akhir: get(r, "ATM_3_PERIODE_AKHIR") },
+              { bank: get(r, "ATM_4_BANK"), aktif: get(r, "ATM_4_TGL_AKTIF"), akhir: get(r, "ATM_4_PERIODE_AKHIR") }
+            ],
+            statusSewaCola: get(r, "STATUS_SEWA_COLA"),
+            mesinIkios: get(r, "MESIN_IKIOS"),
+            spdToko: get(r, "SPD_TOKO"),
+            std: get(r, "STD"),
+            apc: get(r, "APC"),
+            pnl: get(r, "PNL"),
+            kontribusiLiqCoffee: get(r, "PCT_KONTRIBUSI_LIQ_COFFEE"),
+            rankKontribusi: get(r, "RANK_KONTRIBUSI"),
+            spdCoffeeLiquid: get(r, "SPD_COFFEE_LIQUID"),
+            rankCoffeeLiquid: get(r, "RANK_COFFEE_LIQUID"),
+            spdBakery: get(r, "SPD_BAKERY"),
+            rankBakery: get(r, "RANK_BAKERY"),
+            spdYcgPc: get(r, "SPD_YCG_PC"),
+            rankYcgPc: get(r, "RANK_PC_YCG"),
+            produkKhusus,
+            cocaCola: get(r, "COCA_COLA"),
+            cooler: get(r, "COOLER"),
+            rakSingle: get(r, "RAK_SINGLE"),
+            rakDouble: get(r, "RAK_DOUBLE"),
+            rakAfterLabel: get(r, "JUMLAH_RAK_AFTER"),
+            rakBeforeLabel: get(r, "JUMLAH_RAK_BEFORE")
+          };
+        }).filter(item => item.kode !== "");
+
+        if (dataToko.length > 0) {
+          const card = document.querySelector('.card[data-card="0"]');
+          const kodeInp = card?.querySelector('[data-field="kode"]');
+          const currentKode = (kodeInp?.value || "").trim().toUpperCase();
+          if (currentKode) {
+            const target = dataToko.find(t => t.kode === currentKode);
+            if (target) {
+              if (target.tglUpdate) {
+                document.getElementById("metaUpdateLabel").textContent = "TERAKHIR UP DATE " + target.tglUpdate;
+              }
+              isiKartuDenganData(card, target, 0);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Menggunakan data offline karena gagal memuat Spreadsheet:", err.message);
+      }
+    }
+
+    function isiKartuDenganData(card, d, idx) {
+      const setVal = (sel, val) => {
+        const el = card.querySelector(sel);
+        if (el) el.value = val ?? "";
+      };
+
+      setVal('[data-field="namaToko"]', d.namaToko);
+      setVal('[data-field="alamat"]', d.alamat);
+      setVal('[data-field="wilayah"]', d.wilayah);
+      setVal('[data-field="classToko"]', d.classToko);
+      setVal('[data-field="domain"]', d.domain);
+      setVal('[data-field="subDomain"]', d.subDomain);
+      setVal('[data-field="socioClass"]', d.socioClass);
+      setVal('[data-field="tipeWilayah"]', d.tipeWilayah);
+      setVal('[data-field="modisBefore"]', d.modisBefore);
+      setVal('[data-field="modisAfter"]', d.modisAfter);
+      setVal('[data-field="selisihModis"]', d.selisihModis);
+
+      d.atm.forEach((a, i) => {
+        setVal(`[data-field="atm_bank_${i}"]`, a.bank);
+        setVal(`[data-field="atm_aktif_${i}"]`, a.aktif);
+        setVal(`[data-field="atm_akhir_${i}"]`, a.akhir);
+      });
+
+      setVal('[data-field="statusSewaCola"]', d.statusSewaCola);
+      const statusReadonly = card.querySelector('[data-field="statusSewaColaDisplay"]');
+      if (statusReadonly) statusReadonly.value = d.statusSewaCola ?? "";
+
+      setVal('[data-field="mesinIkios"]', d.mesinIkios);
+      setVal('[data-field="spdToko"]', d.spdToko);
+      setVal('[data-field="std"]', d.std);
+      setVal('[data-field="apc"]', d.apc);
+      setVal('[data-field="pnl"]', d.pnl);
+      setVal('[data-field="kontribusiLiqCoffee"]', d.kontribusiLiqCoffee);
+      setVal('[data-field="rankKontribusi"]', d.rankKontribusi);
+      setVal('[data-field="spdCoffeeLiquid"]', d.spdCoffeeLiquid);
+      setVal('[data-field="rankCoffeeLiquid"]', d.rankCoffeeLiquid);
+      setVal('[data-field="spdBakery"]', d.spdBakery);
+      setVal('[data-field="rankBakery"]', d.rankBakery);
+      setVal('[data-field="spdYcgPc"]', d.spdYcgPc);
+      setVal('[data-field="rankYcgPc"]', d.rankYcgPc);
+
+      PRODUK_KHUSUS.forEach(nama => {
+        setVal(`[data-produk="${nama}"]`, d.produkKhusus[nama] ?? "0");
+      });
+
+      setVal('[data-field="cocaCola"]', d.cocaCola);
+      setVal('[data-field="cooler"]', d.cooler);
+      setVal('[data-field="rakSingle"]', d.rakSingle);
+      setVal('[data-field="rakDouble"]', d.rakDouble);
+      setVal('[data-field="rakAfterLabel"]', d.rakAfterLabel);
+      setVal('[data-field="rakBeforeLabel"]', d.rakBeforeLabel);
+      hitungTotalRak(idx);
+    }
+
+    function renderCard(d, idx) {
+      const totalRakInit = (parseInt(d.rakSingle, 10) || 0) + (parseInt(d.rakDouble, 10) || 0);
+      const atmRows = d.atm.map((a, i) => `
+        <tr>
+          <td class="no">${i + 1}</td>
+          <td><input data-field="atm_bank_${i}" value="${a.bank}" placeholder="Bank" /></td>
+          <td><input data-field="atm_aktif_${i}" value="${a.aktif}" style="text-align:center;" placeholder="Tgl Aktif" /></td>
+          <td><input data-field="atm_akhir_${i}" value="${a.akhir}" style="text-align:center;" placeholder="Tgl Akhir" /></td>
+        </tr>
+      `).join("");
+
+      const produkRows = PRODUK_KHUSUS.map((nama, i) => `
+        <tr>
+          <td class="no">${i + 1}</td>
+          <td>${nama}</td>
+          <td class="num"><input class="num-inp" data-produk="${nama}" value="${d.produkKhusus[nama] ?? '0'}" /></td>
+        </tr>
+      `).join("");
+
+      return `
+        <div class="card" data-card="${idx}">
+          <div class="card-header">REKAP DATA PENDUKUNG TOKO RENOVASI SDN UP-GRADE</div>
+          <div class="card-subheader">TOKO EXISTING (UPGRADE SDN) TAMBAH MODUL</div>
+          <div class="section-pad">
+            <table class="info-table">
+              <tr><td class="lbl">KODE</td><td><input class="kode-input" data-field="kode" value="${d.kode}" placeholder="Masukkan Kode Toko..." oninput="onKodeInput(this, ${idx})" /></td></tr>
+              <tr><td class="lbl">NAMA TOKO</td><td><input data-field="namaToko" value="${d.namaToko}" /></td></tr>
+              <tr><td class="lbl">ALAMAT</td><td><input data-field="alamat" value="${d.alamat}" /></td></tr>
+              <tr><td class="lbl">WILAYAH</td><td><input data-field="wilayah" value="${d.wilayah}" /></td></tr>
+              <tr><td class="lbl">CLASS TOKO</td><td><input data-field="classToko" value="${d.classToko}" /></td></tr>
+              <tr><td class="lbl">DOMAIN</td><td><input data-field="domain" value="${d.domain}" /></td></tr>
+              <tr><td class="lbl">SUB DOMAIN</td><td><input data-field="subDomain" value="${d.subDomain}" /></td></tr>
+              <tr><td class="lbl">SOCIO CLASS</td><td><input data-field="socioClass" value="${d.socioClass}" /></td></tr>
+              <tr><td class="lbl">WILAYAH (TIPE)</td><td><input data-field="tipeWilayah" value="${d.tipeWilayah}" /></td></tr>
+              <tr><td class="lbl">JUMLAH MODIS BEFORE</td><td><input data-field="modisBefore" value="${d.modisBefore}" /></td></tr>
+              <tr><td class="lbl">JUMLAH MODIS AFTER</td><td><input class="status-merah" data-field="modisAfter" value="${d.modisAfter}" /></td></tr>
+              <tr><td class="lbl">SELISIH MODIS</td><td><input data-field="selisihModis" value="${d.selisihModis}" /></td></tr>
+            </table>
+
+            <table class="sub-grid-table">
+              <thead>
+                <tr>
+                  <th colspan="2">MESIN ATM EXIS</th>
+                  <th>ATM AKTIF</th>
+                  <th class="yellow">Periode akhir</th>
+                </tr>
+              </thead>
+              <tbody>${atmRows}</tbody>
+            </table>
+
+            <table class="info-table" style="margin-top:4px;">
+              <tr><td class="lbl">STATUS SEWA COLA</td><td><input class="status-merah" data-field="statusSewaCola" value="${d.statusSewaCola}" oninput="const d=document.querySelector('[data-field=statusSewaColaDisplay]'); if(d) d.value=this.value;" /></td></tr>
+              <tr><td class="lbl">MESIN I-KIOS</td><td><input data-field="mesinIkios" value="${d.mesinIkios}" /></td></tr>
+            </table>
+
+            <table class="sub-grid-table sec-banner-blue">
+              <thead><tr><th class="no">NO</th><th colspan="2">KETERANGAN</th></tr></thead>
+              <tbody>
+                <tr><td class="no">1</td><td>SPD TOKO</td><td class="num"><input class="num-inp" data-field="spdToko" value="${d.spdToko}" /></td></tr>
+                <tr><td class="no">2</td><td>STD</td><td class="num"><input class="num-inp" data-field="std" value="${d.std}" /></td></tr>
+                <tr><td class="no">3</td><td>APC</td><td class="num"><input class="num-inp" data-field="apc" value="${d.apc}" /></td></tr>
+                <tr><td class="no">4</td><td>PNL</td><td class="num"><input class="num-inp" data-field="pnl" value="${d.pnl}" /></td></tr>
+                <tr><td class="no">5</td><td>%KONTRIBUSI LIQ COFFEE</td><td class="num"><input class="num-inp" data-field="kontribusiLiqCoffee" value="${d.kontribusiLiqCoffee}" /></td></tr>
+                <tr><td class="no">6</td><td>RANK KONTRIBUSI</td><td class="num"><input class="num-inp" data-field="rankKontribusi" value="${d.rankKontribusi}" /></td></tr>
+              </tbody>
+            </table>
+
+            <table class="sub-grid-table sec-banner-blue">
+              <thead><tr><th class="no">NO</th><th colspan="2">DATA PENDUKUNG LIQUID</th></tr></thead>
+              <tbody>
+                <tr><td class="no">1</td><td colspan="2" style="font-weight:600;">COFFEE LIQUID</td></tr>
+                <tr><td class="no">-</td><td>SPD COFFEE LIQUID</td><td class="num"><input class="num-inp" data-field="spdCoffeeLiquid" value="${d.spdCoffeeLiquid}" /></td></tr>
+                <tr><td class="no">-</td><td>PERINGKAT COFFEE LIQUID</td><td class="num"><input class="num-inp" data-field="rankCoffeeLiquid" value="${d.rankCoffeeLiquid}" /></td></tr>
+                <tr><td class="no">2</td><td>SPD BAKERY</td><td class="num"><input class="num-inp" data-field="spdBakery" value="${d.spdBakery}" /></td></tr>
+                <tr><td class="no">-</td><td>PERINGKAT BAKERY</td><td class="num"><input class="num-inp" data-field="rankBakery" value="${d.rankBakery}" /></td></tr>
+              </tbody>
+            </table>
+
+            <table class="sub-grid-table sec-banner-blue">
+              <thead><tr><th class="no">NO</th><th colspan="2">DATA PENDUKUNG YCG\\PC</th></tr></thead>
+              <tbody>
+                <tr><td class="no">1</td><td>SPD YCG\\PC</td><td class="num"><input class="num-inp" data-field="spdYcgPc" value="${d.spdYcgPc}" /></td></tr>
+                <tr><td class="no">-</td><td>PERINGKAT PC/YCG</td><td class="num"><input class="num-inp" data-field="rankYcgPc" value="${d.rankYcgPc}" /></td></tr>
+              </tbody>
+            </table>
+
+            <table class="sub-grid-table sec-banner-yellow">
+              <thead><tr><th class="no">NO</th><th colspan="2">PRODUK KHUSUS AKTIF</th></tr></thead>
+              <tbody>${produkRows}</tbody>
+            </table>
+
+            <table class="info-table" style="margin-top:6px;">
+              <tr><td class="lbl">STATUS SEWA COLA</td><td><input class="status-merah" data-field="statusSewaColaDisplay" value="${d.statusSewaCola}" readonly /></td></tr>
+              <tr><td class="lbl">COCA-COLA</td><td><input data-field="cocaCola" value="${d.cocaCola}" /></td></tr>
+              <tr><td class="lbl">COOLER</td><td><input id="cooler_${idx}" data-field="cooler" value="${d.cooler}" oninput="hitungTotalRak(${idx})" /></td></tr>
+            </table>
+
+            <div class="rak-header">PERHITUNGAN RAK AFTER RENOVASI</div>
+            <table class="rak-table">
+              <tr><td class="lbl">RAK SINGLE</td><td><input id="rakSingle_${idx}" data-field="rakSingle" value="${d.rakSingle}" oninput="hitungTotalRak(${idx})" /></td></tr>
+              <tr><td class="lbl">RAK DOUBLE</td><td><input id="rakDouble_${idx}" data-field="rakDouble" value="${d.rakDouble}" oninput="hitungTotalRak(${idx})" /></td></tr>
+              <tr class="bg-total-rak"><td class="lbl">TOTAL RAK</td><td><input id="totalRak_${idx}" value="${totalRakInit}" readonly /></td></tr>
+              <tr class="bg-after-rak"><td class="lbl">JUMLAH RAK AFTER</td><td><input id="rakAfter_${idx}" data-field="rakAfterLabel" value="${d.rakAfterLabel}" /></td></tr>
+              <tr><td class="lbl">JUMLAH RAK BEFORE</td><td><input data-field="rakBeforeLabel" value="${d.rakBeforeLabel}" /></td></tr>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = renderCard(BLANK_DATA, 0);
+      document.getElementById("totalRak_0").value = "";
+    }
+
+    function downloadTemplateCsv() {
+      const headers = [
+        "TGL_UPDATE","KODE","NAMA_TOKO","ALAMAT","WILAYAH","CLASS_TOKO","DOMAIN","SUB_DOMAIN","SOCIO_CLASS","TIPE_WILAYAH",
+        "JUMLAH_MODIS_BEFORE","JUMLAH_MODIS_AFTER","SELISIH_MODIS",
+        "ATM_1_BANK","ATM_1_TGL_AKTIF","ATM_1_PERIODE_AKHIR",
+        "ATM_2_BANK","ATM_2_TGL_AKTIF","ATM_2_PERIODE_AKHIR",
+        "ATM_3_BANK","ATM_3_TGL_AKTIF","ATM_3_PERIODE_AKHIR",
+        "ATM_4_BANK","ATM_4_TGL_AKTIF","ATM_4_PERIODE_AKHIR",
+        "STATUS_SEWA_COLA","MESIN_IKIOS",
+        "SPD_TOKO","STD","APC","PNL","PCT_KONTRIBUSI_LIQ_COFFEE","RANK_KONTRIBUSI",
+        "SPD_COFFEE_LIQUID","RANK_COFFEE_LIQUID","SPD_BAKERY","RANK_BAKERY",
+        "SPD_YCG_PC","RANK_PC_YCG",
+        ...PRODUK_KHUSUS.map(p => p.replace(/[^A-Z0-9]+/g, "_")),
+        "COCA_COLA","COOLER","RAK_SINGLE","RAK_DOUBLE","TOTAL_RAK","JUMLAH_RAK_AFTER","JUMLAH_RAK_BEFORE"
+      ];
+      const tgl = document.getElementById("metaUpdateLabel").textContent.replace("TERAKHIR UP DATE ", "").trim();
+      const rows = Array.from(document.querySelectorAll(".card")).map(card => {
+        const val = (sel) => (card.querySelector(sel)?.value ?? "").replace(/"/g, '""');
+        const idx = card.dataset.card;
+        const vals = [
+          tgl, val('[data-field="kode"]'), val('[data-field="namaToko"]'), val('[data-field="alamat"]'),
+          val('[data-field="wilayah"]'), val('[data-field="classToko"]'), val('[data-field="domain"]'),
+          val('[data-field="subDomain"]'), val('[data-field="socioClass"]'), val('[data-field="tipeWilayah"]'),
+          val('[data-field="modisBefore"]'), val('[data-field="modisAfter"]'), val('[data-field="selisihModis"]'),
+          val('[data-field="atm_bank_0"]'), val('[data-field="atm_aktif_0"]'), val('[data-field="atm_akhir_0"]'),
+          val('[data-field="atm_bank_1"]'), val('[data-field="atm_aktif_1"]'), val('[data-field="atm_akhir_1"]'),
+          val('[data-field="atm_bank_2"]'), val('[data-field="atm_aktif_2"]'), val('[data-field="atm_akhir_2"]'),
+          val('[data-field="atm_bank_3"]'), val('[data-field="atm_aktif_3"]'), val('[data-field="atm_akhir_3"]'),
+          val('[data-field="statusSewaCola"]'), val('[data-field="mesinIkios"]'),
+          val('[data-field="spdToko"]'), val('[data-field="std"]'), val('[data-field="apc"]'),
+          val('[data-field="pnl"]'), val('[data-field="kontribusiLiqCoffee"]'), val('[data-field="rankKontribusi"]'),
+          val('[data-field="spdCoffeeLiquid"]'), val('[data-field="rankCoffeeLiquid"]'),
+          val('[data-field="spdBakery"]'), val('[data-field="rankBakery"]'),
+          val('[data-field="spdYcgPc"]'), val('[data-field="rankYcgPc"]'),
+          ...PRODUK_KHUSUS.map(p => val(`[data-produk="${p}"]`)),
+          val('[data-field="cocaCola"]'), val('[data-field="cooler"]'),
+          val('[data-field="rakSingle"]'), val('[data-field="rakDouble"]'),
+          document.getElementById(`totalRak_${idx}`)?.value ?? "",
+          val('[data-field="rakAfterLabel"]'), val('[data-field="rakBeforeLabel"]')
+        ];
+        return vals.map(v => `"${v}"`).join(",");
+      });
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rekap_toko_renovasi_sdn_upgrade.csv";
+      a.click();
+    }
+
+    renderAll();
+    muatDariSpreadsheet();
+  </script>
+</body>
+</html>
